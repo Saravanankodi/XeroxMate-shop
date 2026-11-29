@@ -23,8 +23,8 @@ export default function LedgerControls({
   onSearchChange,
 }: LedgerControlsProps) {
   return (
-    <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-      <div className="overflow-x-auto pb-1 xl:pb-0">
+    <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between max-sm:rounded-xl max-sm:bg-white max-sm:px-3 max-sm:py-2 max-sm:shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+      <div className="hide-scrollbar overflow-x-auto pb-1 xl:pb-0">
         <LedgerTabs
           tabs={tabs}
           activeTab={activeTab}

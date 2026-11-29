@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, ShieldCheck } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -14,13 +14,76 @@ export default function CounterHandover({
   customerName,
   passcode,
 }: CounterHandoverProps) {
-  const [otp, setOtp] = useState('');
+  const [digits, setDigits] = useState<string[]>(["", "", "", ""]);
   const [verified, setVerified] = useState(false);
   const [error, setError] = useState("");
+  const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
   const firstName = customerName.split(" ")[0];
 
-  const verifyOtp = () => {
+  function updateDigit(index: number, value: string) {
+    const digit = value.replace(/\D/g, "").slice(-1);
+
+    setDigits((current) => {
+      const next = [...current];
+      next[index] = digit;
+      return next;
+    });
+    setError("");
+
+    if (digit && index < 3) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  }
+
+  function handleKeyDown(index: number, event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Backspace" && !digits[index] && index > 0) {
+      event.preventDefault();
+      setDigits((current) => {
+        const next = [...current];
+        next[index - 1] = "";
+        return next;
+      });
+      inputRefs.current[index - 1]?.focus();
+      return;
+    }
+
+    if (event.key === "ArrowLeft" && index > 0) {
+      event.preventDefault();
+      inputRefs.current[index - 1]?.focus();
+      return;
+    }
+
+    if (event.key === "ArrowRight" && index < 3) {
+      event.preventDefault();
+      inputRefs.current[index + 1]?.focus();
+    }
+  }
+
+  function handlePaste(index: number, event: React.ClipboardEvent<HTMLInputElement>) {
+    const pasted = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, 4);
+
+    if (!pasted) {
+      return;
+    }
+
+    event.preventDefault();
+    setDigits((current) => {
+      const next = [...current];
+
+      for (let offset = 0; offset < pasted.length && index + offset < 4; offset += 1) {
+        next[index + offset] = pasted[offset];
+      }
+
+      return next;
+    });
+    setError("");
+    inputRefs.current[Math.min(index + pasted.length, 3)]?.focus();
+  }
+
+  function verifyOtp() {
+    const otp = digits.join("");
+
     if (!/^\d{4}$/.test(otp)) {
       setError("Enter a valid 4-digit pickup code.");
       return;
@@ -33,7 +96,7 @@ export default function CounterHandover({
 
     setError("");
     setVerified(true);
-  };
+  }
 
   return (
     <section className="flex w-full flex-col gap-2 rounded-xl bg-lilac-soft p-2">
@@ -62,42 +125,38 @@ export default function CounterHandover({
 
       <div
         className={cn(
-          "flex h-16 items-center justify-between gap-3 rounded-lg bg-white p-2 transition",
+          "flex h-16 items-center rounded-lg bg-white p-2 transition",
           verified && "bg-mint/30",
           error && "ring-1 ring-danger"
         )}
       >
-        <div className="w-22.5 shrink-0">
+        <div className="min-w-0">
           <p className="whitespace-nowrap text-[10px] font-normal leading-5 text-[#757682]">
             VERIFICATION CODE
           </p>
 
-          <input
-            value={otp}
-            maxLength={4}
-            inputMode="numeric"
-            disabled={verified}
-            placeholder="0 0 0 0"
-            aria-label="Verification code"
-            onChange={(event) => {
-              setOtp(event.target.value.replace(/\D/g, ""));
-              setError("");
-            }}
-            className="h-7 w-full bg-transparent font-heading text-[22px] font-bold leading-7 tracking-[2.2px] text-navy outline-none disabled:opacity-70"
-          />
+          <div className="flex items-center gap-1.5">
+            {digits.map((digit, index) => (
+              <input
+                key={index}
+                ref={(element) => {
+                  inputRefs.current[index] = element;
+                }}
+                value={digit}
+                onChange={(event) => updateDigit(index, event.target.value)}
+                onKeyDown={(event) => handleKeyDown(index, event)}
+                onPaste={(event) => handlePaste(index, event)}
+                onFocus={(event) => event.target.select()}
+                maxLength={1}
+                inputMode="numeric"
+                disabled={verified}
+                autoComplete={index === 0 ? "one-time-code" : "off"}
+                aria-label={`Pickup code digit ${index + 1}`}
+                className="h-9 w-9 rounded-lg border border-line bg-white text-center font-heading text-lg font-bold text-navy outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:opacity-70"
+              />
+            ))}
+          </div>
         </div>
-
-        {/* <button
-          type="button"
-          disabled={verified}
-          onClick={() => {
-            setOtp(passcode);
-            setError("");
-          }}
-          className="flex h-[22px] shrink-0 items-center justify-center rounded bg-info-soft px-3 py-1 text-xs font-semibold leading-3.5 text-navy transition hover:bg-icon-soft disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          Auto Fill
-        </button> */}
       </div>
 
       <button

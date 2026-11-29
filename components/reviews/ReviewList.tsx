@@ -11,7 +11,7 @@ export default function ReviewList({
 }) {
   if (reviews.length === 0) {
     return (
-      <ReviewSurface className="flex min-h-[240px] flex-col items-center justify-center p-8 text-center">
+      <ReviewSurface className="flex min-h-60 flex-col items-center justify-center p-8 text-center">
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-lilac text-brand-strong">
           <SearchX size={22} />
         </span>

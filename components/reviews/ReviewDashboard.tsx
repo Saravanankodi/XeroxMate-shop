@@ -106,13 +106,13 @@ export default function ReviewDashboard() {
 
       <RatingOverview />
 
-      <ReviewFilters
+      {/* <ReviewFilters
         search={search}
         onSearchChange={setSearch}
         ratingFilter={ratingFilter}
         onRatingChange={setRatingFilter}
         totalReviews={customerReviews.length}
-      />
+      /> */}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_352px]">
         <ReviewList reviews={filteredReviews} />

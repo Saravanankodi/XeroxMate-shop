@@ -50,7 +50,7 @@ export default function AppShell({
           />
 
           <div className="flex min-w-0 flex-1 flex-col lg:min-h-0">
-            <main className="flex-1 lg:min-h-0 lg:overflow-y-auto">
+            <main className="hide-scrollbar flex-1 lg:min-h-0 lg:overflow-y-auto">
               {children}
             </main>
           </div>

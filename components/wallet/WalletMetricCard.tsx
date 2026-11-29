@@ -37,7 +37,7 @@ export default function WalletMetricCard({
   return (
     <div
       className={cn(
-        "relative flex flex-col justify-between overflow-hidden rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] p-4",
+        "relative flex flex-col justify-between overflow-hidden rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] p-3 sm:p-4 max-sm:rounded-xl",
         highlighted ? "bg-navy shadow-lg" :"bg-white "
       )}
     >
@@ -62,7 +62,7 @@ export default function WalletMetricCard({
 
           <span
             className={cn(
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+              "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl max-sm:rounded-lg",
               highlighted
                 ? "bg-navy-deep text-white"
                 : "bg-lilac"
@@ -70,11 +70,11 @@ export default function WalletMetricCard({
           >
             <Icon
               size={18}
-              className={
+              className={`max-sm:size-4 ${
                 highlighted
                   ? "text-white"
                   : iconToneClasses[iconTone]
-              }
+              }`}
             />
           </span>
         </div>
@@ -82,7 +82,7 @@ export default function WalletMetricCard({
         <div className="mt-2">
           <p
             className={cn(
-              "font-heading text-4xl font-bold leading-[44px] tracking-[-0.9px]",
+              "font-heading text-2xl font-bold leading-9 tracking-[-0.9px] sm:text-4xl sm:leading-[44px]",
               highlighted ? "text-white" : "text-ink"
             )}
           >
@@ -93,7 +93,7 @@ export default function WalletMetricCard({
         </div>
       </div>
 
-      <div className="relative z-10 mt-4 flex items-center justify-between gap-2 text-[11px] font-semibold leading-3.5">
+      <div className="relative z-10 mt-3 flex items-center justify-between gap-2 text-[11px] font-semibold leading-3.5 sm:mt-4">
         <span
           className={cn(
             highlighted ? "text-icon-soft" : "text-muted"

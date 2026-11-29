@@ -80,7 +80,7 @@ export default function ReviewCard({
 
   return (
     <ReviewSurface className="flex flex-col gap-3 p-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex gap-3 sm:flex-row items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-2">
           <span
             className={cn(
@@ -99,7 +99,7 @@ export default function ReviewCard({
                 ({review.customerName})
               </span>
 
-              <span className="text-[11px] font-semibold leading-3.5 text-muted">
+              <span className="text-[11px] hidden sm:block font-semibold leading-3.5 text-muted">
                 XeroxMate Customer
               </span>
 
@@ -107,7 +107,7 @@ export default function ReviewCard({
                 Verified Pickup
               </span> */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-semibold leading-3.5 text-muted">
+                <span className="text-[11px] hidden sm:block font-semibold leading-3.5 text-muted">
                   Order:
                 </span>
 
@@ -140,7 +140,7 @@ export default function ReviewCard({
           </div>
         </div>
 
-        <span className="inline-flex h-[22px] w-fit shrink-0 items-center gap-1 rounded-full bg-lilac px-2">
+        <span className="inline-flex h-5.5 w-fit shrink-0 items-center gap-1 rounded-full bg-lilac px-2">
           <ReviewStars rating={review.rating} size={13} />
           <span className="text-[11px] font-bold leading-3.5 text-navy">
             {review.rating.toFixed(1)}

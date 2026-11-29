@@ -7,13 +7,13 @@ import ReviewSurface from "./ReviewSurface";
 
 export default function FeedbackProtectionCard() {
   return (
-    <ReviewSurface className="flex min-h-[221px] flex-col gap-2 p-6">
+    <ReviewSurface className="hidden sm:flex min-h-55.25 flex-col gap-2 p-6">
       <div className="flex items-center gap-1">
         <ShieldCheck
           size={20}
           className="text-brand-strong"
         />
-        <h2 className="font-heading text-base font-semibold leading-[22px] text-navy">
+        <h2 className="font-heading text-base font-semibold leading-5.5 text-navy">
           Fair Feedback Protection
         </h2>
       </div>

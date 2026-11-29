@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  allowedDevOrigins: ['10.14.165.252'],
+  allowedDevOrigins: ['10.14.165.252', '172.18.163.252'],
   experimental: {
     agentFeedback: true,
     agentUpgrade: "security",

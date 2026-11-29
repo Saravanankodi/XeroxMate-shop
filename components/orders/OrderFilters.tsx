@@ -32,7 +32,7 @@ export default function OrderFilters({
   return (
     <div className="dashboard-card p-3 sm:p-4">
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <div className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-1 xl:pb-0">
+        <div className="hide-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-1 xl:pb-0">
           {tabs.map((tab) => {
             const active = tab.id === activeStatus;
 

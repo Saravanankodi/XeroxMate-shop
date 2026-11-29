@@ -11,7 +11,8 @@ import WalletCard from "./WalletCard";
 interface LedgerSummaryProps {
   visibleCount: number;
   totalCount: number;
-  settledVolume: number;
+  volumeLabel: string;
+  volume: number;
   onExport: () => void;
   exportDisabled?: boolean;
 }
@@ -19,22 +20,22 @@ interface LedgerSummaryProps {
 export default function LedgerSummary({
   visibleCount,
   totalCount,
-  settledVolume,
+  volumeLabel,
+  volume,
   onExport,
   exportDisabled = false,
 }: LedgerSummaryProps) {
   return (
-    <WalletCard className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <WalletCard className="flex max-sm:rounded-xl flex-col gap-3 p-3 sm:gap-4 sm:p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
       <div className="flex flex-wrap items-center gap-2 text-xs leading-4 text-muted">
         <span>
-          Showing {visibleCount} of {totalCount}{" "}
-          transactions
+          Showing {visibleCount} of {totalCount} withdrawals
         </span>
         <span className="text-[#C5C5D3]">•</span>
         <span>
-          Settled Volume:{" "}
+          {volumeLabel}:{" "}
           <span className="font-semibold text-ink">
-            ₹{settledVolume.toFixed(2)}
+            ₹{volume.toFixed(2)}
           </span>
         </span>
       </div>

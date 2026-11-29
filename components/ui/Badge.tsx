@@ -40,7 +40,7 @@ export default function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full font-semibold",
+        "sm:inline-flex items-center gap-1 rounded-full font-semibold",
         tones[tone],
         sizes[size],
         className
