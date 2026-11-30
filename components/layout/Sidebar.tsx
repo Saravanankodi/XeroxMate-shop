@@ -92,7 +92,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           <X size={18} />
         </button>
 
-        <div className="flex flex-1 flex-col overflow-y-auto overscroll-contain py-4">
+        <div className="hide-scrollbar flex flex-1 flex-col overflow-y-auto overscroll-contain py-4">
           <div className="flex items-center gap-2 px-6 pb-4">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-navy text-white">
               <PrinterCheck size={17} />

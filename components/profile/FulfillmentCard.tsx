@@ -16,7 +16,7 @@ export default function FulfillmentCard({
   onChange,
 }: FulfillmentCardProps) {
   return (
-    <section className="dashboard-card p-6">
+    <section className="dashboard-card p-3 sm:p-6">
       <CardHeader
         icon={Package}
         title="Fulfillment"

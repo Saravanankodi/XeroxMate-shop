@@ -9,25 +9,13 @@ import LedgerSummary from "./LedgerSummary";
 import TransactionItem from "./TransactionItem";
 import type {
   LedgerTabId,
-  WalletTransaction,
+  WithdrawalRecord,
 } from "./types";
 
 interface LedgerSectionProps {
-  transactions: WalletTransaction[];
+  requests: WithdrawalRecord[];
+  history: WithdrawalRecord[];
 }
-
-const tabs: LedgerTab[] = [
-  {
-    id: "request",
-    label: "Withdrawals Request",
-    count: 4,
-  },
-  {
-    id: "history",
-    label: "Withdrawals Historys",
-    count: 0,
-  },
-];
 
 function LedgerEmptyState({
   title,
@@ -37,7 +25,7 @@ function LedgerEmptyState({
   description: string;
 }) {
   return (
-    <div className="flex min-h-50 flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-white p-8 text-center">
+    <div className="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-white p-6 text-center sm:min-h-50 sm:p-8">
       <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-lilac text-brand-strong">
         <Wallet size={22} />
       </span>
@@ -52,65 +40,93 @@ function LedgerEmptyState({
 }
 
 export default function LedgerSection({
-  transactions,
+  requests,
+  history,
 }: LedgerSectionProps) {
   const [activeTab, setActiveTab] =
     useState<LedgerTabId>("request");
   const [search, setSearch] = useState("");
+  const [requestItems, setRequestItems] = useState(requests);
+  const [historyItems, setHistoryItems] = useState(history);
 
   const query = search.trim().toLowerCase();
 
-  const filteredTransactions = useMemo(() => {
+  function cancelRequest(withdrawal: WithdrawalRecord) {
+    setRequestItems((current) =>
+      current.filter((item) => item.id !== withdrawal.id)
+    );
+    setHistoryItems((current) => [
+      {
+        ...withdrawal,
+        kind: "history",
+        title: "Withdrawal Cancelled",
+        status: "Cancelled",
+        statusTone: "cancelled",
+        note: "Cancelled before payout; amount returned to balance",
+      },
+      ...current,
+    ]);
+  }
+
+  const tabs: LedgerTab[] = [
+    {
+      id: "request",
+      label: "Withdrawal Requests",
+      count: requestItems.length,
+    },
+    {
+      id: "history",
+      label: "Withdrawal History",
+      count: historyItems.length,
+    },
+  ];
+
+  const records =
+    activeTab === "request" ? requestItems : historyItems;
+
+  const filteredRecords = useMemo(() => {
     if (!query) {
-      return transactions;
+      return records;
     }
 
-    return transactions.filter((transaction) =>
+    return records.filter((record) =>
       [
-        transaction.orderId,
-        transaction.customer ?? "",
-        transaction.description,
-        transaction.title,
-        transaction.method,
-        transaction.status,
-      ].some((value) =>
-        value.toLowerCase().includes(query)
-      )
+        record.reference,
+        record.title,
+        record.destination,
+        record.account,
+        record.status,
+        record.note ?? "",
+      ].some((value) => value.toLowerCase().includes(query))
     );
-  }, [query, transactions]);
+  }, [query, records]);
 
-  const visibleTransactions =
-    activeTab === "request"
-      ? filteredTransactions
-      : [];
-
-  const settledVolume = visibleTransactions.reduce(
-    (total, transaction) =>
-      total + Number(transaction.amount),
+  const volume = filteredRecords.reduce(
+    (total, record) => total + Number(record.amount),
     0
   );
 
-  const exportTransactions = () => {
+  function exportWithdrawals() {
     const headers = [
-      "Order ID",
-      "Type",
-      "Method",
+      "Reference",
+      "Title",
       "Status",
-      "Customer",
-      "Description",
-      "Date",
+      "Destination",
+      "Account",
+      "Requested At",
+      "Note",
       "Amount",
     ];
 
-    const rows = filteredTransactions.map((transaction) => [
-      transaction.orderId,
-      transaction.title,
-      transaction.method,
-      transaction.status,
-      transaction.customer ?? "",
-      transaction.description,
-      transaction.date,
-      transaction.amount,
+    const rows = filteredRecords.map((record) => [
+      record.reference,
+      record.title,
+      record.status,
+      record.destination,
+      record.account,
+      record.requestedAt,
+      record.note ?? "",
+      record.amount,
     ]);
 
     const csv = [headers, ...rows]
@@ -131,15 +147,24 @@ export default function LedgerSection({
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = "wallet-transactions.csv";
+    link.download = "wallet-withdrawals.csv";
     link.click();
 
     URL.revokeObjectURL(url);
-  };
+  }
 
-  const activeTabLabel =
-    tabs.find((tab) => tab.id === activeTab)?.label ??
-    "activity";
+  const emptyState =
+    activeTab === "request"
+      ? {
+          title: "No matching withdrawal requests",
+          description:
+            "Try another reference, destination account, or status.",
+        }
+      : {
+          title: "No withdrawal history yet",
+          description:
+            "Completed and rejected payouts will appear here.",
+        };
 
   return (
     <section className="space-y-4">
@@ -151,36 +176,32 @@ export default function LedgerSection({
         onSearchChange={setSearch}
       />
 
-      {activeTab === "request" ? (
-        visibleTransactions.length > 0 ? (
-          <>
-            <div className="space-y-2">
-              {visibleTransactions.map((transaction) => (
-                <TransactionItem
-                  key={transaction.id}
-                  transaction={transaction}
-                />
-              ))}
-            </div>
+      {filteredRecords.length > 0 ? (
+        <>
+          <div className="space-y-2">
+            {filteredRecords.map((record) => (
+              <TransactionItem
+                key={record.id}
+                withdrawal={record}
+                onCancel={cancelRequest}
+              />
+            ))}
+          </div>
 
-            <LedgerSummary
-              visibleCount={visibleTransactions.length}
-              totalCount={transactions.length}
-              settledVolume={settledVolume}
-              onExport={exportTransactions}
-            />
-          </>
-        ) : (
-          <LedgerEmptyState
-            title="No matching transactions"
-            description="Try another order ID, customer name, or transaction description."
+          <LedgerSummary
+            visibleCount={filteredRecords.length}
+            totalCount={records.length}
+            volumeLabel={
+              activeTab === "request"
+                ? "Requested Volume"
+                : "Settled Volume"
+            }
+            volume={volume}
+            onExport={exportWithdrawals}
           />
-        )
+        </>
       ) : (
-        <LedgerEmptyState
-          title={`No ${activeTabLabel.toLowerCase()} yet`}
-          description="This ledger view will populate automatically once activity is available."
-        />
+        <LedgerEmptyState {...emptyState} />
       )}
     </section>
   );

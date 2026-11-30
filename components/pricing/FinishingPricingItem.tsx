@@ -17,9 +17,9 @@ export default function FinishingPricingItem({
   return (
     <PricingCard
       muted={!item.active}
-      className="flex flex-col gap-4 p-3 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col items-end gap-4 p-3 sm:flex-row sm:items-center sm:justify-between"
     >
-      <div className="flex items-center gap-4">
+      <div className="w-full flex max-sm:flex-row-reverse max-sm:justify-between items-center gap-4">
         <PricingToggle
           checked={item.active}
           onChange={onToggle}
@@ -27,7 +27,7 @@ export default function FinishingPricingItem({
         />
 
         <div className="min-w-0 space-y-0.5">
-          <h3 className="font-heading text-base font-bold leading-[22px] text-ink">
+          <h3 className="font-heading text-base font-bold leading-5.5 text-ink">
             {item.name}
           </h3>
 

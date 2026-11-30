@@ -18,20 +18,20 @@ export default function PricingSectionHeader({
   totalCount,
 }: PricingSectionHeaderProps) {
   return (
-    <PricingCard className="p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <PricingCard className=" px-2 py-3 sm:p-5">
+      <div className="flex sm:flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <Icon
               size={18}
               className="shrink-0 text-brand-strong"
             />
-            <h2 className="font-heading text-lg font-bold leading-6 text-ink">
+            <h2 className="font-heading text-base sm:text-lg font-bold leading-6 text-ink">
               {title}
             </h2>
           </div>
 
-          <p className="mt-0.5 text-xs font-medium leading-4 text-muted">
+          <p className="mt-0.5 hidden sm:block text-xs font-medium leading-4 text-muted">
             {subtitle}
           </p>
         </div>

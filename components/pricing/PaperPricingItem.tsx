@@ -22,7 +22,7 @@ export default function PaperPricingItem({
       muted={!item.active}
       className="flex flex-col gap-4 p-3 sm:flex-row sm:items-center sm:justify-between"
     >
-      <div className="flex items-center gap-4">
+      <div className="flex max-sm:flex-row-reverse max-sm:justify-between items-center gap-4">
         <PricingToggle
           checked={item.active}
           onChange={onToggle}
@@ -31,7 +31,7 @@ export default function PaperPricingItem({
 
         <div className="min-w-0 space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-heading text-base font-bold leading-[22px] text-ink">
+            <h3 className="font-heading text-base font-bold leading-5.5 text-ink">
               {item.name}
             </h3>
 
@@ -56,8 +56,9 @@ export default function PaperPricingItem({
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center max-sm:justify-between gap-3">
         <PriceInput
+          className="flex-1"
           label="B/W PRICE"
           ariaLabel={`${item.name} black and white price`}
           value={item.bwPrice}
@@ -66,6 +67,7 @@ export default function PaperPricingItem({
         />
 
         <PriceInput
+          className="flex-1"
           label="COLOUR PRICE"
           ariaLabel={`${item.name} colour price`}
           value={item.colorPrice}

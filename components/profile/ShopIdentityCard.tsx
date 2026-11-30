@@ -22,7 +22,7 @@ export default function ShopIdentityCard({
   onChange,
 }: ShopIdentityCardProps) {
   return (
-    <section className="dashboard-card p-6">
+    <section className="dashboard-card p-3 sm:p-6">
       <CardHeader
         icon={Store}
         title="Shop Identity & Ownership Details"
@@ -30,7 +30,7 @@ export default function ShopIdentityCard({
         action={
           <Badge
             tone="success"
-            className="gap-1.5 px-3 py-1 text-[11px] leading-3.5 text-[#00201D]"
+            className="gap-1.5 hidden sm:flex px-3 py-1 text-[11px] leading-3.5 text-[#00201D]"
           >
             <BadgeCheck size={16} className="text-[#00312C]" />
             Verification pending

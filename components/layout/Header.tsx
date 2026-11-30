@@ -14,12 +14,12 @@ export default function Header({ onMenuClick }: HeaderProps) {
           <button
             onClick={onMenuClick}
             aria-label="Open navigation"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-navy shadow-sm lg:hidden"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-navy shadow-sm lg:hidden"
           >
             <Menu size={20} />
           </button>
 
-          <h1 className="font-heading text-[22px] font-bold leading-8 tracking-tight text-navy sm:text-2xl sm:leading-9 xl:text-[30px] xl:leading-[38px]">
+          <h1 className="font-heading text-[22px] font-bold leading-8 sm:tracking-tight text-navy sm:text-2xl sm:leading-9 xl:text-[30px] xl:leading-9.5">
             Dashboard
           </h1>
         </div>

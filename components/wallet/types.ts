@@ -1,24 +1,24 @@
-export type WalletTransactionKind =
-  | "payment"
-  | "settlement";
+export type WithdrawalKind = "request" | "history";
 
-export type WalletTransactionStatus =
-  | "verified"
+export type WithdrawalStatusTone =
+  | "pending"
+  | "processing"
   | "completed"
-  | "auto";
+  | "rejected"
+  | "cancelled";
 
-export interface WalletTransaction {
+export interface WithdrawalRecord {
   id: string;
-  kind: WalletTransactionKind;
+  kind: WithdrawalKind;
   title: string;
-  orderId: string;
-  method: string;
-  status: string;
-  statusTone: WalletTransactionStatus;
-  customer?: string;
-  description: string;
-  date: string;
+  reference: string;
   amount: string;
+  status: string;
+  statusTone: WithdrawalStatusTone;
+  destination: string;
+  account: string;
+  requestedAt: string;
+  note?: string;
 }
 
 export type LedgerTabId =

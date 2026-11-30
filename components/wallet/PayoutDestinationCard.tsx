@@ -8,9 +8,9 @@ import WalletCard from "./WalletCard";
 
 export default function PayoutDestinationCard() {
   return (
-    <WalletCard className="flex flex-col gap-6 p-4 xl:flex-row xl:items-center xl:justify-between">
+    <WalletCard className="flex max-sm:rounded-xl flex-col gap-3 p-3 sm:gap-6 sm:p-4 xl:flex-row xl:items-center xl:justify-between">
       <div className="flex min-w-0 items-center gap-4">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#D7E3FF] text-navy">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#D7E3FF] text-navy max-sm:h-12 max-sm:w-12 max-sm:rounded-xl">
           <Landmark size={27} />
         </span>
 

@@ -73,3 +73,14 @@ button {
     @apply rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-600;
   }
 }
+
+@layer utilities {
+  .hide-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}

@@ -45,7 +45,7 @@ export default function VerificationStatusCard({
   const Icon = item.icon;
 
   return (
-    <section id="verification" className="dashboard-card p-6">
+    <section id="verification" className="dashboard-card p-3 sm:p-6">
       <CardHeader
         icon={Icon}
         title="Verification & Approval"

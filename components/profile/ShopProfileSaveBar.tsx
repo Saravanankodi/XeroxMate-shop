@@ -34,7 +34,7 @@ export default function ShopProfileSaveBar({
         </span>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center max-sm:justify-between gap-4">
         <Button
           type="button"
           variant="secondary"
