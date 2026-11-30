@@ -11,7 +11,7 @@ export default function ReviewHeader({
 }: ReviewHeaderProps) {
   return (
     <>
-      <MobilePageHeader title="Customer Feedback & Reviews" />
+      <MobilePageHeader title="Customer Reviews" />
 
       <header className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="max-w-130">

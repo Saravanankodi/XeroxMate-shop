@@ -91,7 +91,7 @@ export default function DocumentPreview({
                   Print Specification
                 </span>
 
-                <Badge tone="neutral" size="md" className="text-muted">
+                <Badge tone="neutral" size="md" className="flex text-muted">
                   <CheckCircle2 size={12} className="text-brand-strong" />
                   Verified Settings
                 </Badge>
@@ -103,7 +103,7 @@ export default function DocumentPreview({
         );
       })}
 
-      <div className="flex flex-wrap gap-2 pt-1">
+      <div className="flex flex-wrap max-sm:justify-center gap-2 pt-1">
         <Button variant="outline" size="sm">
           <Eye size={14} />
           Preview

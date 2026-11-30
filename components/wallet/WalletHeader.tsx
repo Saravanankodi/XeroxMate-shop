@@ -30,7 +30,7 @@ export default function WalletHeader() {
             <Menu size={20} />
           </button>
 
-          <h1 className="min-w-0 truncate font-heading text-[22px] font-bold leading-8 text-navy sm:text-2xl sm:leading-9">
+          <h1 className="min-w-0 truncate font-heading text-2xl font-bold leading-8 text-navy sm:text-2xl sm:leading-9">
             Wallet & Settlements
           </h1>
         </div>

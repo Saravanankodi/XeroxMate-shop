@@ -159,8 +159,8 @@ export default function ShopProfileForm() {
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <div className="space-y-6">
+      <div className="grid grid-cols-1 gap-3 sm:gap-6 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="space-y-3 sm:space-y-6">
           <ShopIdentityCard value={profile} onChange={handleProfileChange} />
           <OperatingHoursCard value={profile} onChange={handleProfileChange} />
           <ShopAddressCard value={profile} onChange={handleProfileChange} />
@@ -168,7 +168,7 @@ export default function ShopProfileForm() {
           <VerificationStatusCard status={verificationStatus} />
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-3 sm:space-y-6">
           <PaymentOptionsCard
             value={profile.payment ?? defaultPayment}
             advancePercent={profile.advancePercent}

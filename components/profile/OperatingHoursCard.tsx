@@ -81,7 +81,7 @@ export default function OperatingHoursCard({
   const toDay = weekDays[toIndex];
 
   return (
-    <section className="dashboard-card p-6">
+    <section className="dashboard-card p-3 sm:p-6">
       <CardHeader
         icon={Clock}
         title="Operating Hours"

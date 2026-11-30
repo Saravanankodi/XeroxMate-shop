@@ -14,11 +14,11 @@ export default function PricingHeader({
 }: PricingHeaderProps) {
   return (
     <>
-      <MobilePageHeader title="Print Services & Pricing Engine" />
+      <MobilePageHeader title="Print Services & Pricing" />
 
-      <PricingCard className="p-4">
+      <PricingCard className="p-2 sm:p-4">
         <div className=" flex items-center justify-between">
-          <div className="space-y-2">
+          <div className="sm:space-y-2">
             <div className="flex gap-3 items-center">
               <h1 className="hidden font-heading text-[26px] font-bold leading-8.5 tracking-[-0.75px] text-navy sm:text-[30px] sm:leading-9.5 lg:block">
                 Print Services & Pricing Engine

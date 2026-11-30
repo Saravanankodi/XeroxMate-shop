@@ -19,7 +19,7 @@ export default function MobilePageHeader({
         type="button"
         onClick={openSidebar}
         aria-label="Open navigation"
-        className="inline-flex p-2 shrink-0 items-center justify-center rounded-lg bg-white text-navy shadow-sm"
+        className="inline-flex h-9 w-9  shrink-0 items-center justify-center rounded-lg bg-white text-navy shadow-sm"
       >
         <Menu size={20} />
       </button>

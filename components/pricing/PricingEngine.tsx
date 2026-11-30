@@ -181,17 +181,17 @@ export default function PricingEngine() {
         </p>
       ) : null}
 
-      <div className="space-y-4">
+      <div className="space-y-2 sm:space-y-4">
         <PricingHeader onSave={handleSave} saving={saving} />
 
-        <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="grid grid-cols-1 gap-4 sm:gap-8 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <PaperPricingSection
             items={paperItems}
             onToggle={handlePaperToggle}
             onPriceChange={handlePaperPriceChange}
             onAdd={() => setAddPaperOpen(true)}
           />
-
+          <div className="h-1 w-full sm:hidden border-b border-black border-dashed"/>
           <FinishingPricingSection
             items={finishingItems}
             onToggle={handleFinishingToggle}

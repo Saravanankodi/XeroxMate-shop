@@ -23,7 +23,7 @@ export default function PaymentOptionsCard({
   };
 
   return (
-    <section className="dashboard-card p-6">
+    <section className="dashboard-card p-3 sm:p-6">
       <CardHeader
         icon={CreditCard}
         title="Payment Options"

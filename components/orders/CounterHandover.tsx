@@ -130,12 +130,12 @@ export default function CounterHandover({
           error && "ring-1 ring-danger"
         )}
       >
-        <div className="min-w-0">
-          <p className="whitespace-nowrap text-[10px] font-normal leading-5 text-[#757682]">
-            VERIFICATION CODE
+        <div className="min-w-0 max-sm:flex w-full gap-2 items-center">
+          <p className="whitespace-nowrap text-[10px] max-sm:text-xs font-normal leading-5 text-[#757682]">
+            VERIFICATION CODE : 
           </p>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex-1 flex items-center justify-evenly gap-1.5">
             {digits.map((digit, index) => (
               <input
                 key={index}

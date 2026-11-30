@@ -12,7 +12,7 @@ export default function ShopProfileHeader() {
           <h1 className="hidden font-heading text-[26px] font-bold leading-[34px] tracking-[-0.75px] text-navy sm:text-[30px] sm:leading-[38px] lg:block">
             Shop Profile & Location
           </h1>
-          <p className="mt-1 text-sm leading-5 text-muted">
+          <p className="mt-1 hidden sm:block text-sm leading-5 text-muted">
             Manage your storefront information, operating hours, banking
             details, and customer-facing photos.
           </p>
@@ -20,7 +20,7 @@ export default function ShopProfileHeader() {
 
         <a
           href="#public-storefront"
-          className="inline-flex h-9 w-fit items-center gap-2 rounded-lg bg-white px-4 font-heading text-xs font-semibold leading-4 text-ink shadow-sm transition hover:bg-lilac"
+          className="hidden sm:inline-flex h-9 w-fit items-center gap-2 rounded-lg bg-white px-4 font-heading text-xs font-semibold leading-4 text-ink shadow-sm transition hover:bg-lilac"
         >
           <ExternalLink size={14} className="text-brand-strong" />
           View Public Storefront

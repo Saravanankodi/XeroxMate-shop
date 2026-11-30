@@ -148,7 +148,7 @@ export default function ShopImagesCard({
     (value.frontImage ? 1 : 0) + (value.interiorImage ? 1 : 0);
 
   return (
-    <section className="dashboard-card space-y-4 p-6">
+    <section className="dashboard-card space-y-4 p-3 sm:p-6">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">

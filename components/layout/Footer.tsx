@@ -9,7 +9,7 @@ export default function Footer() {
   return (
     <footer className="w-full shrink-0 border-t border-[#1e293b]/80 bg-[#060911] px-3 py-2 sm:px-4 sm:py-3">
       <div className="mx-auto flex items-center justify-center w-full max-w-360 flex-col gap-2 sm:gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div className="flex min-w-0 flex-wrap items-center max-sm:justify-center gap-x-3 gap-y-1 text-xs text-[#94a3b8] sm:text-sm">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#94a3b8] sm:text-sm">
           <span className="flex shrink-0 items-center gap-3">
             <span className="font-display text-base font-extrabold tracking-tight text-white sm:text-[17px]">
               XEROXMATE
