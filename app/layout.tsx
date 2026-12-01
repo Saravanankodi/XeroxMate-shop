@@ -4,6 +4,8 @@ import {
   Hanuman,
   Plus_Jakarta_Sans,
 } from "next/font/google";
+
+import AppHandlers from "@/components/layout/AppHandlers";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -37,6 +39,7 @@ export default function RootLayout({
       <body
         className={`${spaceGrotesk.variable} ${hanuman.variable} ${plusJakarta.variable} font-sans`}
       >
+        <AppHandlers />
         {children}
       </body>
     </html>

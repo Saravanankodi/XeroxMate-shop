@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
     agentUpgrade: "security",
+    useOffline: true,
   },
   cacheComponents: true,
   partialPrefetching: true,
