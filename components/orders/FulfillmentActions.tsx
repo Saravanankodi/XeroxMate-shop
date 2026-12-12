@@ -25,7 +25,7 @@ export default function FulfillmentActions({
     <SectionCard
       icon={ListChecks}
       title="Fulfillment Actions"
-      badge={<Badge tone="info">Bin #{bin}</Badge>}
+      badge={bin ? <Badge tone="info">Bin #{bin}</Badge> : undefined}
     >
       <div className="space-y-1.5">
         {steps.map((step, index) => {

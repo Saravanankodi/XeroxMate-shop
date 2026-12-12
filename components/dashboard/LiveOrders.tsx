@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { QUEUE_ORDERS } from "@/lib/orders";
+import { QUEUE_ORDERS } from "@/lib/orders/mock";
 import Card from "../ui/Card";
 import OrderCard from "./OrderCard";
 

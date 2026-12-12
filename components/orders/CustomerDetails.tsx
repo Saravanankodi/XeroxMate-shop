@@ -17,6 +17,15 @@ export default function CustomerDetails({
 }: CustomerDetailsProps) {
   const [copied, setCopied] = useState(false);
 
+  const stats = [
+    customer.ordersCompleted != null
+      ? `${customer.ordersCompleted} Orders Completed`
+      : null,
+    customer.pickupRate ?? null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   const copyPhone = async () => {
     try {
       await navigator.clipboard.writeText(customer.phone);
@@ -41,10 +50,9 @@ export default function CustomerDetails({
             {customer.name}
           </p>
 
-          <p className="text-xs text-muted">
-            ★ {customer.ordersCompleted} Orders Completed ·{" "}
-            {customer.pickupRate}
-          </p>
+          {stats ? (
+            <p className="text-xs text-muted">★ {stats}</p>
+          ) : null}
         </div>
       </div>
 

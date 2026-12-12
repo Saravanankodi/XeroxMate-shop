@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
 
 import BillingEarnings from "@/components/orders/BillingEarnings";
 import CounterHandover from "@/components/orders/CounterHandover";
@@ -8,18 +10,15 @@ import OrderDetailsHeader from "@/components/orders/OrderDetailsHeader";
 import OrderDocumentPanel from "@/components/orders/OrderDocumentPanel";
 import PaymentCollection from "@/components/orders/PaymentCollection";
 import ProductionWorkflow from "@/components/orders/ProductionWorkflow";
-import { getOrderDetails, QUEUE_ORDERS } from "@/lib/orders";
-
-export const instant = false;
-
-export function generateStaticParams() {
-  return QUEUE_ORDERS.map((order) => ({ id: order.id }));
-}
+import { verifySession } from "@/lib/firebase/session";
+import { getShopOrder } from "@/lib/orders/service";
 
 export const metadata: Metadata = {
   title: "Order Details | Tamil Printers",
   description: "Review print specifications and fulfill an order.",
 };
+
+export const instant = false;
 
 interface OrderDetailsPageProps {
   params: Promise<{ id: string }>;
@@ -28,8 +27,15 @@ interface OrderDetailsPageProps {
 export default async function OrderDetailsPage({
   params,
 }: OrderDetailsPageProps) {
+  await connection();
+
+  const user = await verifySession();
   const { id } = await params;
-  const order = getOrderDetails(id);
+  const order = await getShopOrder(user.uid, id);
+
+  if (!order) {
+    notFound();
+  }
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-2 p-2 sm:px-2 sm:py-3 xl:space-y-2.5 xl:py-3 2xl:px-5 2xl:py-4">
@@ -43,7 +49,7 @@ export default async function OrderDetailsPage({
         </div>
 
         <div className="space-y-4 sm:space-y-5">
-          <FulfillmentActions steps={order.actions} bin={order.bin} />
+          <FulfillmentActions steps={order.actions} bin={order.bin ?? ""} />
 
           <CounterHandover
             customerName={order.customer.name}

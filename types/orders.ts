@@ -25,6 +25,7 @@ export interface OrderDocument {
 
 export interface QueueOrder {
   id: string;
+  orderCode?: string;
   status: OrderStatus;
   placedAgo: string;
   mode: string;
@@ -33,7 +34,9 @@ export interface QueueOrder {
   phone: string;
   amount: number;
   unpaid?: boolean;
-  document: OrderDocument;
+  documentCount?: number;
+  createdAt?: number;
+  document?: OrderDocument;
 }
 
 export interface PrintSpec {
@@ -66,8 +69,8 @@ export interface BillingLine {
 export interface OrderBilling {
   lines: BillingLine[];
   total: number;
-  margin: number;
-  marginBreakdown: string;
+  margin?: number;
+  marginBreakdown?: string;
   paidInCash: boolean;
 }
 
@@ -77,23 +80,26 @@ export interface CustomerProfile {
   phone: string;
   address: string;
   passcode: string;
-  ordersCompleted: number;
-  pickupRate: string;
+  ordersCompleted?: number;
+  pickupRate?: string;
 }
 
 export interface OrderDetails {
   id: string;
+  orderCode?: string;
+  rawStatus?: string;
   paidLabel: string;
   statusLabel: OrderStatus;
   placedAt: string;
   placedAgo: string;
-  fastTrack: boolean;
-  document: OrderDocument;
+  fastTrack?: boolean;
+  documentCount?: number;
+  document?: OrderDocument;
   documents: OrderDocumentDetail[];
   specs: PrintSpec[];
   workflow: WorkflowStage[];
   actions: FulfillmentStep[];
   billing: OrderBilling;
   customer: CustomerProfile;
-  bin: string;
+  bin?: string;
 }

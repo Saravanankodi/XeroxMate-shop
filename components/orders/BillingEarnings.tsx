@@ -46,20 +46,22 @@ export default function BillingEarnings({
         </span>
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-lilac p-3">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold text-ink">
-            Shopkeeper Margin
-          </p>
-          <p className="text-[11px] text-muted">
-            {billing.marginBreakdown}
-          </p>
-        </div>
+      {billing.margin != null ? (
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-lilac p-3">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-ink">
+              Shopkeeper Margin
+            </p>
+            <p className="text-[11px] text-muted">
+              {billing.marginBreakdown}
+            </p>
+          </div>
 
-        <span className="shrink-0 font-heading text-lg font-bold text-brand">
-          {formatCurrency(billing.margin)} net
-        </span>
-      </div>
+          <span className="shrink-0 font-heading text-lg font-bold text-brand">
+            {formatCurrency(billing.margin)} net
+          </span>
+        </div>
+      ) : null}
     </SectionCard>
   );
 }

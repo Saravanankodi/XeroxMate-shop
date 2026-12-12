@@ -19,3 +19,15 @@ export function getPricingAndServicesCollection(uid: string) {
 export function getWithdrawalAccountsCollection(uid: string) {
   return getShopDocument(uid).collection("withdrawalAccounts");
 }
+
+export function getOrdersCollection() {
+  return getFirestoreDb().collection("orders");
+}
+
+export function getOrderDocument(id: string) {
+  return getOrdersCollection().doc(id);
+}
+
+export function getOrderDocumentsCollection(orderId: string) {
+  return getOrderDocument(orderId).collection("documents");
+}

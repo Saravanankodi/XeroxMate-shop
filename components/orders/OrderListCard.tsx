@@ -50,6 +50,10 @@ export default function OrderListCard({
     "idle" | "accepted" | "rejected"
   >("idle");
 
+  if (!order.document) {
+    return null;
+  }
+
   const DocIcon = order.document.kind.includes("PDF")
     ? FileText
     : FileImage;

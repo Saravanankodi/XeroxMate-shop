@@ -22,7 +22,7 @@ export default function PrintSpecification({
         return (
           <div
             key={spec.label}
-            className="flex items-center justify-between gap-4 px-4 py-[10px]"
+            className="flex items-center justify-between gap-4 px-4 py-2.5"
           >
             <span className="text-sm font-medium leading-5 text-muted">
               {spec.label}

@@ -52,9 +52,11 @@ export default function OrderDetailsHeader({
         ? "Rejected"
         : order.statusLabel;
 
+  const orderCode = order.orderCode ?? order.id;
+
   return (
     <>
-      <MobilePageHeader title={`Order #${order.id}`} />
+      <MobilePageHeader title={`Order #${orderCode}`} />
 
       <header className="dashboard-card p-2 sm:p-4">
         <div className="hidden items-center justify-between gap-3 sm:flex">
@@ -73,7 +75,7 @@ export default function OrderDetailsHeader({
           <aside>
             <div className="mt-3 flex sm:flex-wrap items-center gap-2">
               <h1 className="hidden font-heading text-2xl font-semibold leading-tight text-navy sm:text-[32px] lg:block xl:text-[36px]">
-                Order #{order.id}
+                Order #{orderCode}
               </h1>
 
               <Badge tone="info" size="md" className=" max-sm:truncate">

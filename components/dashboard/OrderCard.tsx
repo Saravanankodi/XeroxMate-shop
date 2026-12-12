@@ -101,7 +101,7 @@ export default function OrderCard({
                 href={`/orders/${order.id}`}
                 className="transition hover:text-brand"
               >
-                #{order.id}
+                #{order.orderCode ?? order.id}
               </Link>
             </h3>
 
