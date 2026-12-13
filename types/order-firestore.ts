@@ -55,6 +55,8 @@ export interface FirestoreOrder {
   review: unknown | null;
   idempotencyKey?: string;
   latestPaymentId?: string | null;
+  fulfillmentStep?: number;
+  fulfillmentTimestamps?: Record<string, TimestampLike>;
   createdAt: TimestampLike;
   updatedAt: TimestampLike;
 }

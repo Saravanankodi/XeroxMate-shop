@@ -31,3 +31,11 @@ export function getOrderDocument(id: string) {
 export function getOrderDocumentsCollection(orderId: string) {
   return getOrderDocument(orderId).collection("documents");
 }
+
+export function getWithdrawalRequestsCollection() {
+  return getFirestoreDb().collection("withdrawalRequests");
+}
+
+export function getWithdrawalRequestDocument(id: string) {
+  return getWithdrawalRequestsCollection().doc(id);
+}

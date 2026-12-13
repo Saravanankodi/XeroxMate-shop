@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   ArrowUpRight,
@@ -8,9 +8,15 @@ import {
 import { useCallback, useState } from "react";
 
 import { useMobileNav } from "@/components/layout/MobileNavContext";
+import type { WalletOverview } from "@/types/wallet";
 import WithdrawalDialog from "./WithdrawalDialog";
 
-export default function WalletHeader() {
+interface Props {
+  overview: WalletOverview | null;
+  onWithdrawalCreated: () => void | Promise<void>;
+}
+
+export default function WalletHeader({ overview, onWithdrawalCreated }: Props) {
   const { openSidebar } = useMobileNav();
   const [isWithdrawalOpen, setIsWithdrawalOpen] = useState(false);
   const closeWithdrawal = useCallback(() => {
@@ -34,13 +40,6 @@ export default function WalletHeader() {
             Wallet & Settlements
           </h1>
         </div>
-
-        {/* <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-0.5">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-strong" />
-          <span className="whitespace-nowrap text-[11px] font-bold leading-3.5 text-brand-strong">
-            Live Payout Node
-          </span>
-        </span> */}
       </header>
 
       <header className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
@@ -66,6 +65,7 @@ export default function WalletHeader() {
           <div className="flex items-center gap-2 2xl:justify-between">
             <button
               type="button"
+              onClick={() => window.print()}
               className="inline-flex h-9 items-center gap-2 rounded-xl bg-white px-4 font-heading text-xs sm:text-sm font-semibold leading-[14px] text-ink shadow-sm transition hover:bg-lilac"
             >
               <Download size={14} className="text-brand-strong" />
@@ -74,7 +74,8 @@ export default function WalletHeader() {
             <button
               type="button"
               onClick={() => setIsWithdrawalOpen(true)}
-              className="inline-flex h-9 w-fit items-center gap-1 rounded-xl bg-brand px-4 font-heading text-xs sm:text-base font-semibold leading-4 text-white shadow-md transition hover:bg-brand-strong"
+              disabled={!overview?.payoutAccount}
+              className="inline-flex h-9 w-fit items-center gap-1 rounded-xl bg-brand px-4 font-heading text-xs sm:text-base font-semibold leading-4 text-white shadow-md transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60"
             >
               <ArrowUpRight size={14} />
               Request Withdrawal
@@ -82,7 +83,12 @@ export default function WalletHeader() {
           </div>
         </div>
 
-        <WithdrawalDialog open={isWithdrawalOpen} onClose={closeWithdrawal} />
+        <WithdrawalDialog
+          open={isWithdrawalOpen}
+          onClose={closeWithdrawal}
+          overview={overview}
+          onCreated={onWithdrawalCreated}
+        />
       </header>
     </>
   );

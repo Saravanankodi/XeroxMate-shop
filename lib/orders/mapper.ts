@@ -190,6 +190,7 @@ export function mapOrderDocument(
   const document: OrderDocument = {
     id,
     fileName: asText(raw.fileName, "Document"),
+    fileKey: asText(raw.fileKey) || undefined,
     kind: fileKind(raw.fileType),
     sheets: asNumber(printing.totalSheets),
     pages: asNumber(raw.pageCount, printing.totalPages ?? 0),
@@ -259,12 +260,35 @@ function buildBilling(raw: FirestoreOrder): OrderBilling {
   return {
     lines,
     total: asNumber(raw.totalAmount, asNumber(pricing.totalAmount)),
+    balanceDue,
     paidInCash: balanceDue <= 0 || raw.paymentStatus === "paid",
   };
 }
 
+export function resolveFulfillmentStep(raw: FirestoreOrder): number {
+  if (
+    typeof raw.fulfillmentStep === "number" &&
+    Number.isFinite(raw.fulfillmentStep)
+  ) {
+    return Math.min(
+      WORKFLOW_STAGES.length,
+      Math.max(0, Math.round(raw.fulfillmentStep))
+    );
+  }
+
+  return statusToStep(toOrderStatus(raw.orderStatus));
+}
+
+function stepTimestamps(raw: FirestoreOrder): number[] {
+  const timestamps = raw.fulfillmentTimestamps ?? {};
+
+  return WORKFLOW_STAGES.map((_, index) => toMillis(timestamps[String(index)]));
+}
+
 function buildWorkflow(
   status: OrderDetails["statusLabel"],
+  step: number,
+  timestamps: number[],
   createdMs: number,
   updatedMs: number
 ): WorkflowStage[] {
@@ -276,22 +300,17 @@ function buildWorkflow(
     }));
   }
 
-  const step = statusToStep(status);
-  const lastIndex = WORKFLOW_STAGES.length - 1;
-
   return WORKFLOW_STAGES.map((title, index) => {
     const state: WorkflowStage["state"] =
       index < step ? "done" : index === step ? "current" : "pending";
 
     let time = PENDING;
 
-    if (index === 0) {
-      time = formatDateTime(createdMs);
-    } else if (index === step && index !== 0) {
-      time = formatDateTime(updatedMs || createdMs);
-    }
-
-    if (status === "Completed" && index === lastIndex) {
+    if (index < step) {
+      time = formatDateTime(
+        timestamps[index] || (index === 0 ? createdMs : updatedMs || createdMs)
+      );
+    } else if (index === step) {
       time = formatDateTime(updatedMs || createdMs);
     }
 
@@ -316,7 +335,8 @@ export function mapOrderDetails(
   documents: { id: string; data: FirestoreOrderDocument }[]
 ): OrderDetails {
   const status = toOrderStatus(raw.orderStatus);
-  const step = statusToStep(status);
+  const step = resolveFulfillmentStep(raw);
+  const timestamps = stepTimestamps(raw);
   const createdMs = toMillis(raw.createdAt);
   const updatedMs = toMillis(raw.updatedAt) || createdMs;
   const fulfillmentMode = asText(raw.fulfillmentMode, "pickup");
@@ -338,10 +358,17 @@ export function mapOrderDetails(
     document: primary?.document,
     documents: mappedDocuments,
     specs: primary?.specs ?? [],
-    workflow: buildWorkflow(status, createdMs, updatedMs),
+    workflow: buildWorkflow(status, step, timestamps, createdMs, updatedMs),
     actions: FULFILLMENT_LABELS.map((label, index) => ({
       label,
       done: index < step,
+      time:
+        index < step
+          ? formatDateTime(
+              timestamps[index] ||
+                (index === 0 ? createdMs : updatedMs || createdMs)
+            )
+          : undefined,
     })),
     billing: buildBilling(raw),
     customer: buildCustomer(raw),

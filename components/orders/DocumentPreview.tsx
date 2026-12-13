@@ -6,27 +6,34 @@ import {
   Download,
   Eye,
   FileImage,
-  Printer,
 } from "lucide-react";
 import { useState } from "react";
 
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
+import { getDocumentUrl, type DocumentMode } from "@/lib/orders/client";
 import { cn } from "@/lib/utils";
 import type { OrderDocumentDetail } from "@/types/orders";
 
 import PrintSpecification from "./PrintSpecification";
 
 interface DocumentPreviewProps {
+  orderId: string;
   documents: OrderDocumentDetail[];
 }
 
 export default function DocumentPreview({
+  orderId,
   documents,
 }: DocumentPreviewProps) {
   const [openIds, setOpenIds] = useState<string[]>(() =>
     documents[0] ? [documents[0].document.id] : []
   );
+  const [pending, setPending] = useState<{
+    id: string;
+    mode: DocumentMode;
+  } | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   function toggle(id: string) {
     setOpenIds((current) =>
@@ -34,6 +41,31 @@ export default function DocumentPreview({
         ? current.filter((item) => item !== id)
         : [...current, id]
     );
+  }
+
+  async function openDocument(
+    documentId: string,
+    mode: DocumentMode
+  ) {
+    setPending({ id: documentId, mode });
+    setError(null);
+
+    try {
+      const url = await getDocumentUrl(orderId, documentId, mode);
+      const link = window.document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.click();
+    } catch (mutationError) {
+      setError(
+        mutationError instanceof Error
+          ? mutationError.message
+          : "Could not open document."
+      );
+    } finally {
+      setPending(null);
+    }
   }
 
   return (
@@ -98,27 +130,42 @@ export default function DocumentPreview({
               </div>
 
               <PrintSpecification specs={specs} />
+
+              <div className="flex flex-wrap gap-2 border-t border-stepper px-4 py-2.5">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => openDocument(document.id, "view")}
+                  disabled={pending !== null}
+                  loading={
+                    pending?.id === document.id && pending?.mode === "view"
+                  }
+                >
+                  <Eye size={14} />
+                  View
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => openDocument(document.id, "download")}
+                  disabled={pending !== null}
+                  loading={
+                    pending?.id === document.id && pending?.mode === "download"
+                  }
+                >
+                  <Download size={14} />
+                  Download
+                </Button>
+              </div>
             </div>
           </div>
         );
       })}
 
-      <div className="flex flex-wrap max-sm:justify-center gap-2 pt-1">
-        <Button variant="outline" size="sm">
-          <Eye size={14} />
-          Preview
-        </Button>
-
-        <Button variant="outline" size="sm">
-          <Download size={14} />
-          Raw
-        </Button>
-
-        <Button variant="primary" size="sm">
-          <Printer size={14} />
-          Print
-        </Button>
-      </div>
+      {error ? (
+        <p className="text-xs font-semibold text-danger">{error}</p>
+      ) : null}
     </div>
   );
 }

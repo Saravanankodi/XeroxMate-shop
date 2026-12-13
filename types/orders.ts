@@ -5,6 +5,8 @@ export type OrderStatus =
   | "Completed"
   | "Rejected";
 
+export type PaymentMethod = "cash" | "upi" | "card";
+
 export interface OrderTab {
   id: OrderStatus;
   label: string;
@@ -14,6 +16,7 @@ export interface OrderTab {
 export interface OrderDocument {
   id: string;
   fileName: string;
+  fileKey?: string;
   kind: string;
   sheets: number;
   pages: number;
@@ -59,6 +62,7 @@ export interface WorkflowStage {
 export interface FulfillmentStep {
   label: string;
   done: boolean;
+  time?: string;
 }
 
 export interface BillingLine {
@@ -69,6 +73,7 @@ export interface BillingLine {
 export interface OrderBilling {
   lines: BillingLine[];
   total: number;
+  balanceDue: number;
   margin?: number;
   marginBreakdown?: string;
   paidInCash: boolean;

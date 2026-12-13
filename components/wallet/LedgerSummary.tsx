@@ -1,10 +1,10 @@
-import {
+﻿import {
   ChevronLeft,
   ChevronRight,
   Download,
 } from "lucide-react";
 
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 
 import WalletCard from "./WalletCard";
 
@@ -33,10 +33,7 @@ export default function LedgerSummary({
         </span>
         <span className="text-[#C5C5D3]">•</span>
         <span>
-          {volumeLabel}:{" "}
-          <span className="font-semibold text-ink">
-            ₹{volume.toFixed(2)}
-          </span>
+          {volumeLabel}: <span className="font-semibold text-ink">{formatCurrency(volume)}</span>
         </span>
       </div>
 
@@ -47,8 +44,7 @@ export default function LedgerSummary({
           disabled={exportDisabled}
           className={cn(
             "inline-flex h-[26px] items-center gap-1 rounded-xl bg-lilac px-4 font-heading text-xs font-semibold leading-3.5 text-ink transition hover:bg-lilac-soft",
-            exportDisabled &&
-              "pointer-events-none opacity-50"
+            exportDisabled && "pointer-events-none opacity-50"
           )}
         >
           <Download size={12} />

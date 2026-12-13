@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   CalendarDays,
   CheckCircle,
+  Loader2,
   Phone,
   XCircle,
   Zap,
@@ -13,6 +15,7 @@ import {
 
 import MobilePageHeader from "@/components/layout/MobilePageHeader";
 import Badge, { type BadgeTone } from "@/components/ui/Badge";
+import { patchOrder } from "@/lib/orders/client";
 import type { OrderDetails, OrderStatus } from "@/types/orders";
 
 interface OrderDetailsHeaderProps {
@@ -36,23 +39,32 @@ const acceptedStatuses: OrderStatus[] = [
 export default function OrderDetailsHeader({
   order,
 }: OrderDetailsHeaderProps) {
-  const [decision, setDecision] = useState<
-    "idle" | "accepted" | "rejected"
-  >("idle");
+  const router = useRouter();
+  const [pending, setPending] = useState<"accept" | "reject" | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const isAccepted =
-    decision === "accepted" ||
-    (decision === "idle" &&
-      acceptedStatuses.includes(order.statusLabel));
-
-  const displayStatus: OrderStatus =
-    decision === "accepted"
-      ? "In Progress"
-      : decision === "rejected"
-        ? "Rejected"
-        : order.statusLabel;
-
+  const displayStatus = order.statusLabel;
+  const isAccepted = acceptedStatuses.includes(displayStatus);
+  const isRejected = displayStatus === "Rejected";
   const orderCode = order.orderCode ?? order.id;
+
+  async function decide(action: "accept" | "reject") {
+    setPending(action);
+    setError(null);
+
+    try {
+      await patchOrder(order.id, { action });
+      router.refresh();
+    } catch (mutationError) {
+      setError(
+        mutationError instanceof Error
+          ? mutationError.message
+          : "Could not update order."
+      );
+    } finally {
+      setPending(null);
+    }
+  }
 
   return (
     <>
@@ -104,6 +116,10 @@ export default function OrderDetailsHeader({
                 </>
               ) : null}
             </p>
+
+            {error ? (
+              <p className="mt-2 text-xs font-semibold text-danger">{error}</p>
+            ) : null}
           </aside>
 
           {isAccepted ? (
@@ -115,26 +131,49 @@ export default function OrderDetailsHeader({
               <span className="hidden sm:inline">Contact Customer</span>
               <span className="sm:hidden">Contact Customer</span>
             </a>
+          ) : isRejected ? (
+            <div className="flex w-full items-center justify-center gap-2 rounded-lg bg-danger-soft px-4 py-2 text-sm font-semibold text-danger-ink sm:w-auto">
+              <XCircle size={15} />
+              Order Rejected
+            </div>
           ) : (
             <div className="flex w-full flex-wrap items-center justify-end gap-2 max-sm:justify-between sm:w-auto">
               <button
                 type="button"
-                onClick={() => setDecision("rejected")}
-                className="inline-flex max-sm:flex-1 h-9 justify-center items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-danger transition hover:bg-danger-soft"
+                onClick={() => decide("reject")}
+                disabled={pending !== null}
+                className="inline-flex max-sm:flex-1 h-9 justify-center items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <XCircle size={15} />
-                <span className="hidden sm:inline">Reject Order</span>
-                <span className="sm:hidden">Reject</span>
+                {pending === "reject" ? (
+                  <Loader2 size={15} className="animate-spin" />
+                ) : (
+                  <XCircle size={15} />
+                )}
+                <span className="hidden sm:inline">
+                  {pending === "reject" ? "Rejecting…" : "Reject Order"}
+                </span>
+                <span className="sm:hidden">
+                  {pending === "reject" ? "Rejecting…" : "Reject"}
+                </span>
               </button>
 
               <button
                 type="button"
-                onClick={() => setDecision("accepted")}
-                className="inline-flex max-sm:flex-1 justify-center h-9 items-center gap-1.5 rounded-lg bg-brand px-4 font-heading text-sm font-bold text-white shadow-sm transition hover:bg-brand-strong"
+                onClick={() => decide("accept")}
+                disabled={pending !== null}
+                className="inline-flex max-sm:flex-1 justify-center h-9 items-center gap-1.5 rounded-lg bg-brand px-4 font-heading text-sm font-bold text-white shadow-sm transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <CheckCircle size={15} />
-                <span className="hidden sm:inline">Accept Order</span>
-                <span className="sm:hidden">Accept</span>
+                {pending === "accept" ? (
+                  <Loader2 size={15} className="animate-spin" />
+                ) : (
+                  <CheckCircle size={15} />
+                )}
+                <span className="hidden sm:inline">
+                  {pending === "accept" ? "Accepting…" : "Accept Order"}
+                </span>
+                <span className="sm:hidden">
+                  {pending === "accept" ? "Accepting…" : "Accept"}
+                </span>
               </button>
             </div>
           )}

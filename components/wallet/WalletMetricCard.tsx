@@ -3,8 +3,6 @@ import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-import WalletCard from "./WalletCard";
-
 interface WalletMetricCardProps {
   label: string;
   value: string;

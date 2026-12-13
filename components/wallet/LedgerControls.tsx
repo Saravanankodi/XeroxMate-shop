@@ -1,9 +1,3 @@
-import {
-  CalendarDays,
-  ListFilter,
-  Search,
-} from "lucide-react";
-
 import LedgerTabs, { type LedgerTab } from "./LedgerTabs";
 import type { LedgerTabId } from "./types";
 
@@ -19,8 +13,6 @@ export default function LedgerControls({
   tabs,
   activeTab,
   onTabChange,
-  search,
-  onSearchChange,
 }: LedgerControlsProps) {
   return (
     <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between max-sm:rounded-xl max-sm:bg-white max-sm:px-3 max-sm:py-2 max-sm:shadow-[0_1px_2px_rgba(0,0,0,0.05)]">

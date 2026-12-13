@@ -1,24 +1,34 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, ShieldCheck } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, Loader2, ShieldCheck } from "lucide-react";
 
+import { patchOrder } from "@/lib/orders/client";
 import { cn } from "@/lib/utils";
 
 interface CounterHandoverProps {
+  orderId: string;
   customerName: string;
-  passcode: string;
+  completed: boolean;
+  onCompleted?: () => void;
 }
 
 export default function CounterHandover({
+  orderId,
   customerName,
-  passcode,
+  completed,
+  onCompleted,
 }: CounterHandoverProps) {
+  const router = useRouter();
   const [digits, setDigits] = useState<string[]>(["", "", "", ""]);
-  const [verified, setVerified] = useState(false);
+  const [localVerified, setLocalVerified] = useState(false);
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
+  const verified = completed || localVerified;
+  const locked = verified || pending;
   const firstName = customerName.split(" ")[0];
 
   function updateDigit(index: number, value: string) {
@@ -81,7 +91,7 @@ export default function CounterHandover({
     inputRefs.current[Math.min(index + pasted.length, 3)]?.focus();
   }
 
-  function verifyOtp() {
+  async function verifyOtp() {
     const otp = digits.join("");
 
     if (!/^\d{4}$/.test(otp)) {
@@ -89,13 +99,23 @@ export default function CounterHandover({
       return;
     }
 
-    if (otp !== passcode) {
-      setError("That code does not match this order.");
-      return;
-    }
-
+    setPending(true);
     setError("");
-    setVerified(true);
+
+    try {
+      await patchOrder(orderId, { action: "handover", pin: otp });
+      setLocalVerified(true);
+      onCompleted?.();
+      router.refresh();
+    } catch (mutationError) {
+      setError(
+        mutationError instanceof Error
+          ? mutationError.message
+          : "Could not verify the pickup code."
+      );
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -132,7 +152,7 @@ export default function CounterHandover({
       >
         <div className="min-w-0 max-sm:flex w-full gap-2 items-center">
           <p className="whitespace-nowrap text-[10px] max-sm:text-xs font-normal leading-5 text-[#757682]">
-            VERIFICATION CODE : 
+            VERIFICATION CODE :
           </p>
 
           <div className="flex-1 flex items-center justify-evenly gap-1.5">
@@ -149,7 +169,7 @@ export default function CounterHandover({
                 onFocus={(event) => event.target.select()}
                 maxLength={1}
                 inputMode="numeric"
-                disabled={verified}
+                disabled={locked}
                 autoComplete={index === 0 ? "one-time-code" : "off"}
                 aria-label={`Pickup code digit ${index + 1}`}
                 className="h-9 w-9 rounded-lg border border-line bg-white text-center font-heading text-lg font-bold text-navy outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:opacity-70"
@@ -162,7 +182,7 @@ export default function CounterHandover({
       <button
         type="button"
         onClick={verifyOtp}
-        disabled={verified}
+        disabled={locked}
         className={cn(
           "flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-heading text-sm font-bold leading-5 transition disabled:cursor-not-allowed disabled:opacity-80",
           verified
@@ -170,10 +190,16 @@ export default function CounterHandover({
             : "bg-brand text-[#fefcff] shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] hover:bg-brand-strong"
         )}
       >
-        <Check size={14} className="shrink-0" />
+        {pending ? (
+          <Loader2 size={14} className="shrink-0 animate-spin" />
+        ) : (
+          <Check size={14} className="shrink-0" />
+        )}
         {verified
           ? "Verified & Handed Over"
-          : `Verify & Hand Over to ${firstName}`}
+          : pending
+            ? "Verifying…"
+            : `Verify & Hand Over to ${firstName}`}
       </button>
     </section>
   );

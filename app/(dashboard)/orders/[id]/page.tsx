@@ -3,12 +3,10 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
 import BillingEarnings from "@/components/orders/BillingEarnings";
-import CounterHandover from "@/components/orders/CounterHandover";
 import CustomerDetails from "@/components/orders/CustomerDetails";
 import FulfillmentActions from "@/components/orders/FulfillmentActions";
 import OrderDetailsHeader from "@/components/orders/OrderDetailsHeader";
 import OrderDocumentPanel from "@/components/orders/OrderDocumentPanel";
-import PaymentCollection from "@/components/orders/PaymentCollection";
 import ProductionWorkflow from "@/components/orders/ProductionWorkflow";
 import { verifySession } from "@/lib/firebase/session";
 import { getShopOrder } from "@/lib/orders/service";
@@ -45,20 +43,19 @@ export default async function OrderDetailsPage({
 
       <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] 2xl:gap-6">
         <div className="space-y-4 sm:space-y-5">
-          <OrderDocumentPanel documents={order.documents} />
+          <OrderDocumentPanel orderId={order.id} documents={order.documents} />
         </div>
 
         <div className="space-y-4 sm:space-y-5">
-          <FulfillmentActions steps={order.actions} bin={order.bin ?? ""} />
-
-          <CounterHandover
+          <FulfillmentActions
+            orderId={order.id}
+            steps={order.actions}
+            bin={order.bin ?? ""}
             customerName={order.customer.name}
-            passcode={order.customer.passcode}
+            amountDue={order.billing.balanceDue}
           />
 
           <BillingEarnings billing={order.billing} />
-
-          <PaymentCollection amountDue={order.billing.total} />
 
           <CustomerDetails customer={order.customer} />
         </div>

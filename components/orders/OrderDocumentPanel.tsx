@@ -7,10 +7,12 @@ import type { OrderDocumentDetail } from "@/types/orders";
 import DocumentPreview from "./DocumentPreview";
 
 interface OrderDocumentPanelProps {
+  orderId: string;
   documents: OrderDocumentDetail[];
 }
 
 export default function OrderDocumentPanel({
+  orderId,
   documents,
 }: OrderDocumentPanelProps) {
   return (
@@ -36,7 +38,7 @@ export default function OrderDocumentPanel({
       </div>
 
       <div className="px-4 pb-4 pt-3 sm:px-5 sm:pb-5">
-        <DocumentPreview documents={documents} />
+        <DocumentPreview orderId={orderId} documents={documents} />
       </div>
     </section>
   );

@@ -1,23 +1,23 @@
-import {
+﻿import {
   ArrowUpRight,
   CheckCircle2,
-  ChevronRight,
   Clock,
   XCircle,
   type LucideIcon,
 } from "lucide-react";
 
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 
 import WalletCard from "./WalletCard";
-import type { WithdrawalRecord, WithdrawalStatusTone } from "./types";
+import type { WithdrawalRecord, WithdrawalStatus } from "./types";
 
 interface WithdrawalItemProps {
   withdrawal: WithdrawalRecord;
   onCancel?: (withdrawal: WithdrawalRecord) => void;
+  cancelling?: boolean;
 }
 
-const statusIcons: Record<WithdrawalStatusTone, LucideIcon> = {
+const statusIcons: Record<WithdrawalStatus, LucideIcon> = {
   pending: Clock,
   processing: ArrowUpRight,
   completed: CheckCircle2,
@@ -25,7 +25,7 @@ const statusIcons: Record<WithdrawalStatusTone, LucideIcon> = {
   cancelled: XCircle,
 };
 
-const statusToneClasses: Record<WithdrawalStatusTone, string> = {
+const statusToneClasses: Record<WithdrawalStatus, string> = {
   pending: "bg-info-soft text-navy",
   processing: "bg-[#D7E3FF] text-[#001B3F]",
   completed: "bg-mint text-mint-ink",
@@ -33,7 +33,7 @@ const statusToneClasses: Record<WithdrawalStatusTone, string> = {
   cancelled: "bg-danger-soft text-danger-ink",
 };
 
-const amountToneClasses: Record<WithdrawalStatusTone, string> = {
+const amountToneClasses: Record<WithdrawalStatus, string> = {
   pending: "text-navy",
   processing: "text-navy",
   completed: "text-success",
@@ -41,17 +41,26 @@ const amountToneClasses: Record<WithdrawalStatusTone, string> = {
   cancelled: "text-danger",
 };
 
+function statusLabel(status: WithdrawalStatus) {
+  return status.charAt(0).toUpperCase() + status.slice(1);
+}
+
+function formatWhen(ts: number) {
+  if (!ts) return "";
+  return new Date(ts).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
+}
+
 export default function TransactionItem({
   withdrawal,
   onCancel,
+  cancelling,
 }: WithdrawalItemProps) {
-  const Icon = statusIcons[withdrawal.statusTone];
+  const Icon = statusIcons[withdrawal.status];
 
   const amountLabel =
-    withdrawal.statusTone === "completed"
+    withdrawal.status === "completed"
       ? "Settled Amount"
-      : withdrawal.statusTone === "rejected" ||
-          withdrawal.statusTone === "cancelled"
+      : withdrawal.status === "rejected" || withdrawal.status === "cancelled"
         ? "Returned to Balance"
         : "Requested Amount";
 
@@ -61,9 +70,7 @@ export default function TransactionItem({
         <span
           className={cn(
             "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-lilac max-sm:rounded-xl",
-            withdrawal.statusTone === "completed"
-              ? "text-success"
-              : "text-brand-strong"
+            withdrawal.status === "completed" ? "text-success" : "text-brand-strong"
           )}
         >
           <Icon size={21} />
@@ -72,7 +79,7 @@ export default function TransactionItem({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
             <h3 className="font-heading text-base font-bold leading-[22px] text-ink">
-              {withdrawal.title}
+              Withdrawal Request
             </h3>
 
             <span className="font-heading text-xs font-bold leading-4 text-brand-strong">
@@ -82,62 +89,50 @@ export default function TransactionItem({
             <span
               className={cn(
                 "rounded-full px-2 py-0.5 text-[11px] font-semibold leading-3.5",
-                statusToneClasses[withdrawal.statusTone]
+                statusToneClasses[withdrawal.status]
               )}
             >
-              {withdrawal.status}
+              {statusLabel(withdrawal.status)}
             </span>
           </div>
 
           <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs leading-4 text-muted">
-            <span className="font-medium text-ink">
-              {withdrawal.destination}
-            </span>
+            <span className="font-medium text-ink">{withdrawal.destination.bankName}</span>
             <span className="text-[#C5C5D3]">•</span>
-            <span>{withdrawal.account}</span>
+            <span>{withdrawal.destination.accountNumberMasked}</span>
             <span className="text-[#C5C5D3]">•</span>
-            <span>{withdrawal.requestedAt}</span>
+            <span>{formatWhen(withdrawal.requestedAt)}</span>
           </div>
 
-          {withdrawal.note ? (
-            <p className="mt-1 text-xs leading-4 text-muted">
-              {withdrawal.note}
-            </p>
+          {withdrawal.note ? <p className="mt-1 text-xs leading-4 text-muted">{withdrawal.note}</p> : null}
+          {withdrawal.failureReason && withdrawal.status !== "cancelled" ? (
+            <p className="mt-1 text-xs leading-4 text-danger">{withdrawal.failureReason}</p>
           ) : null}
         </div>
       </div>
 
       <div className="flex items-center justify-between gap-3 sm:justify-end sm:gap-6 max-sm:w-full max-sm:flex-wrap max-sm:justify-center max-sm:rounded-xl max-sm:bg-lilac max-sm:px-3 max-sm:py-2">
-        {withdrawal.kind === "request" ? (
+        {withdrawal.status === "pending" ? (
           <button
             type="button"
             onClick={() => onCancel?.(withdrawal)}
-            className="inline-flex h-8 items-center rounded-lg border border-line bg-white px-3 font-heading text-xs font-semibold text-danger transition hover:bg-danger-soft"
+            disabled={cancelling}
+            className="inline-flex h-8 items-center rounded-lg border border-line bg-white px-3 font-heading text-xs font-semibold text-danger transition hover:bg-danger-soft disabled:opacity-60"
           >
-            Cancel
+            {cancelling ? "Cancelling..." : "Cancel"}
           </button>
         ) : null}
         <div className="flex-1 text-right">
           <p
             className={cn(
               "font-heading text-lg font-bold leading-6 max-sm:text-2xl max-sm:leading-9",
-              amountToneClasses[withdrawal.statusTone]
+              amountToneClasses[withdrawal.status]
             )}
           >
-            ₹{withdrawal.amount}
+            {formatCurrency(withdrawal.amount)}
           </p>
-          <p className="text-[11px] font-semibold leading-3.5 text-muted">
-            {amountLabel}
-          </p>
+          <p className="text-[11px] font-semibold leading-3.5 text-muted">{amountLabel}</p>
         </div>
-
-        {/* <button
-          type="button"
-          aria-label={`View withdrawal ${withdrawal.reference}`}
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-lilac text-ink transition hover:bg-lilac-soft"
-        >
-          <ChevronRight size={16} />
-        </button> */}
       </div>
     </WalletCard>
   );
