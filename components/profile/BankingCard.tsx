@@ -65,8 +65,18 @@ export default function BankingCard({
     setError("");
   };
 
-  async function saveAccount(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function saveAccount() {
+    if (
+      !form.accountHolder.trim() ||
+      !form.bankName.trim() ||
+      !form.accountNumber.trim() ||
+      !form.ifsc.trim() ||
+      !form.branch.trim()
+    ) {
+      setError("Please fill in all required fields.");
+      return;
+    }
+
     setBusy(true);
     setError("");
 
@@ -275,7 +285,7 @@ export default function BankingCard({
       </div>
 
       {showForm ? (
-        <form onSubmit={saveAccount} className="mt-4 rounded-xl bg-lilac/60 p-4">
+        <div className="mt-4 rounded-xl bg-lilac/60 p-4">
           <p className="font-heading text-sm font-semibold text-navy">
             {editingId ? "Edit withdrawal account" : "New withdrawal account"}
           </p>
@@ -331,7 +341,7 @@ export default function BankingCard({
           {error ? <p className="mt-3 text-xs text-danger">{error}</p> : null}
 
           <div className="mt-4 flex gap-2">
-            <Button type="submit" size="sm" disabled={busy}>
+            <Button type="button" size="sm" disabled={busy} onClick={saveAccount}>
               {busy ? <Loader2 size={14} className="animate-spin" /> : null}
               {editingId ? "Update account" : "Save account"}
             </Button>
@@ -345,7 +355,7 @@ export default function BankingCard({
               Cancel
             </Button>
           </div>
-        </form>
+        </div>
       ) : null}
 
       {!showForm ? (

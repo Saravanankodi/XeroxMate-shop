@@ -1,12 +1,13 @@
-import {
-  BadgeCheck,
-  Star,
-} from "lucide-react";
+import { BadgeCheck, Star } from "lucide-react";
 
-import { ratingBreakdown } from "./reviews-data";
+import type { RatingBreakdownItem } from "./types";
 import ReviewSurface from "./ReviewSurface";
 
-export default function RatingDistribution() {
+export default function RatingDistribution({
+  breakdown,
+}: {
+  breakdown: RatingBreakdownItem[];
+}) {
   return (
     <ReviewSurface className="flex flex-col gap-4 p-5 px-6 xl:self-start">
       <div className="flex items-center justify-between gap-4">
@@ -20,7 +21,7 @@ export default function RatingDistribution() {
       </div>
 
       <div className="space-y-2">
-        {ratingBreakdown.map((item) => (
+        {breakdown.map((item) => (
           <div
             key={item.stars}
             className="flex items-center gap-2"

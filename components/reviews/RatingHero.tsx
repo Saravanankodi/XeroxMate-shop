@@ -1,11 +1,19 @@
-import {
-  ThumbsUp,
-} from "lucide-react";
+import { ThumbsUp } from "lucide-react";
 
 import ReviewStars from "./ReviewStars";
-import ReviewSurface from "./ReviewSurface";
 
-export default function RatingHero() {
+export default function RatingHero({
+  averageRating,
+  total,
+  recommendedPercent,
+}: {
+  averageRating: number;
+  total: number;
+  recommendedPercent: number;
+}) {
+  const displayAverage = total > 0 ? averageRating.toFixed(1) : "—";
+  const rounded = Math.round(averageRating);
+
   return (
     <div className="relative flex flex-col justify-between rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)]  overflow-hidden bg-navy p-6">
       <span
@@ -25,18 +33,18 @@ export default function RatingHero() {
 
       <div className="relative z-10 flex items-center gap-8">
         <p className="font-heading text-[56px] font-bold leading-[56px] tracking-[-1.4px] text-white">
-          5.0
+          {displayAverage}
         </p>
 
         <div>
           <ReviewStars
-            rating={5}
+            rating={rounded}
             size={20}
             className="text-mint"
           />
 
           <p className="mt-1 text-xs font-semibold leading-3.5 text-icon-soft">
-            Based on 2 verified student reviews
+            Based on {total} verified student review{total === 1 ? "" : "s"}
           </p>
         </div>
       </div>
@@ -45,12 +53,12 @@ export default function RatingHero() {
         <div className="flex items-center gap-1">
           <ThumbsUp size={17} className="text-mint" />
           <span className="text-xs font-semibold leading-3.5 text-white">
-            100% Recommended
+            {recommendedPercent}% Recommended
           </span>
         </div>
 
         <span className="text-[11px] font-semibold leading-3.5 text-icon-soft">
-          2 of 2 reviews
+          {total} of {total} review{total === 1 ? "" : "s"}
         </span>
       </div>
     </div>

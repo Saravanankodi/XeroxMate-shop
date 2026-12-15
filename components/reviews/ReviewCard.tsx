@@ -17,12 +17,12 @@ import { cn } from "@/lib/utils";
 import ReviewStars from "./ReviewStars";
 import ReviewSurface from "./ReviewSurface";
 import type {
-  CustomerReview,
+  Review,
   ReviewResponse,
 } from "./types";
 
 interface ReviewCardProps {
-  review: CustomerReview;
+  review: Review;
 }
 
 export default function ReviewCard({
@@ -131,11 +131,7 @@ export default function ReviewCard({
             </div>
 
             <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] font-semibold leading-3.5 text-muted">
-              {/* <span>{review.location}</span> */}
-              <span className="text-[#C5C5D3]">•</span>
-              <span>
-                 {review.dateFull}
-              </span>
+              <span>{review.dateFull}</span>
             </div>
           </div>
         </div>
@@ -150,14 +146,8 @@ export default function ReviewCard({
 
       <div className="space-y-1">
         <p className="text-sm leading-[23px] text-ink">
-          “{review.body}”
+          “{review.comment}”
         </p>
-
-        {review.originalNote ? (
-          <p className="text-xs leading-4 text-muted">
-            Original note: {review.originalNote}
-          </p>
-        ) : null}
       </div>
 
       {/* {isComposerOpen ? (

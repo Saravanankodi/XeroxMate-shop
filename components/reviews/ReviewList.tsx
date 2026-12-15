@@ -1,14 +1,29 @@
-import { SearchX } from "lucide-react";
+import { Inbox, SearchX } from "lucide-react";
 
+import type { Review } from "./types";
 import ReviewCard from "./ReviewCard";
 import ReviewSurface from "./ReviewSurface";
-import type { CustomerReview } from "./types";
 
 export default function ReviewList({
   reviews,
+  loading,
 }: {
-  reviews: CustomerReview[];
+  reviews: Review[];
+  loading: boolean;
 }) {
+  if (loading) {
+    return (
+      <ReviewSurface className="flex min-h-60 flex-col items-center justify-center p-8 text-center">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-lilac text-brand-strong">
+          <Inbox size={22} />
+        </span>
+        <h2 className="mt-3 font-heading text-base font-semibold text-ink">
+          Loading reviews...
+        </h2>
+      </ReviewSurface>
+    );
+  }
+
   if (reviews.length === 0) {
     return (
       <ReviewSurface className="flex min-h-60 flex-col items-center justify-center p-8 text-center">
@@ -19,7 +34,7 @@ export default function ReviewList({
           No reviews found
         </h2>
         <p className="mt-1 max-w-sm text-xs leading-4 text-muted">
-          Try another search or choose a different star filter.
+          Reviews from customers will appear here once they are submitted.
         </p>
       </ReviewSurface>
     );

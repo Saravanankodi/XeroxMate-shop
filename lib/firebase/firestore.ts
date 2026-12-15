@@ -39,3 +39,11 @@ export function getWithdrawalRequestsCollection() {
 export function getWithdrawalRequestDocument(id: string) {
   return getWithdrawalRequestsCollection().doc(id);
 }
+
+export function getReviewsCollection() {
+  return getFirestoreDb().collection("reviews");
+}
+
+export function getReviewDocument(id: string) {
+  return getReviewsCollection().doc(id);
+}
