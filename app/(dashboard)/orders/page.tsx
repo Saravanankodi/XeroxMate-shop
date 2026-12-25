@@ -1,16 +1,22 @@
+
 import { connection } from "next/server";
 
-import OrdersQueue from "@/components/orders/OrdersQueue";
+import DashboardContent from "@/components/dashboard/DashboardContent";
 import { verifySession } from "@/lib/firebase/session";
 import { getShopOrders } from "@/lib/orders/service";
 
 export const instant = false;
 
-export default async function OrdersPage() {
+export default async function DashboardPage() {
   await connection();
 
   const user = await verifySession();
   const { orders } = await getShopOrders(user.uid);
 
-  return <OrdersQueue uid={user.uid} initialOrders={orders} />;
+  return (
+    <DashboardContent
+      uid={user.uid}
+      initialOrders={orders}
+    />
+  );
 }

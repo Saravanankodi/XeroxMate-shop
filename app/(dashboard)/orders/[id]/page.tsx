@@ -28,8 +28,8 @@ export default async function OrderDetailsPage({
   await connection();
 
   const user = await verifySession();
-  const { id } = await params;
-  const order = await getShopOrder(user.uid, id);
+  const { id : orderCode } = await params;
+  const order = await getShopOrder(user.uid, orderCode);
 
   if (!order) {
     notFound();

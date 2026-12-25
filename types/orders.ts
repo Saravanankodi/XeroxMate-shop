@@ -34,6 +34,8 @@ export interface QueueOrder {
   mode: string;
   customer: string;
   customerName: string;
+  paidAmount?: number;
+  balanceDue?: number;
   phone: string;
   amount: number;
   unpaid?: boolean;

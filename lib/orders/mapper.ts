@@ -215,20 +215,22 @@ export function mapOrderListItem(id: string, raw: FirestoreOrder): QueueOrder {
   const phone = asText(raw.customer?.phone) || asText(raw.shop?.contactPhone);
   const balanceDue = asNumber(raw.balanceDue);
 
-  return {
-    id,
-    orderCode: asText(raw.orderCode, id),
-    status: toOrderStatus(raw.orderStatus),
-    placedAgo: formatRelative(createdAt),
-    mode: fulfillmentLabel(asText(raw.fulfillmentMode, "pickup")),
-    customer: customerName,
-    customerName,
-    phone,
-    amount: asNumber(raw.totalAmount),
-    unpaid: balanceDue > 0,
-    documentCount: asNumber(raw.documentCount),
-    createdAt,
-  };
+ return {
+  id,
+  orderCode: asText(raw.orderCode, id),
+  status: toOrderStatus(raw.orderStatus),
+  placedAgo: formatRelative(createdAt),
+  mode: fulfillmentLabel(asText(raw.fulfillmentMode, "pickup")),
+  customer: customerName,
+  customerName,
+  phone,
+  amount: asNumber(raw.totalAmount),
+  paidAmount: asNumber(raw.amountPaid),
+  balanceDue,
+  unpaid: balanceDue > 0,
+  documentCount: asNumber(raw.documentCount),
+  createdAt,
+};
 }
 
 function buildCustomer(raw: FirestoreOrder): CustomerProfile {

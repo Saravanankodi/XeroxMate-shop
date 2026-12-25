@@ -80,7 +80,7 @@ export default function OrderCard({
       : decision === "rejected"
         ? "Rejected"
         : statusLabels[order.status];
-
+const detailsUrl = `/orders/${encodeURIComponent(order.orderCode ?? order.id)}`;
   return (
     <article className="dashboard-card flex flex-col gap-4 p-4 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] sm:px-6 sm:py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
       {/* Order identity */}
@@ -98,7 +98,7 @@ export default function OrderCard({
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-heading text-lg font-bold leading-6 text-navy">
               <Link
-                href={`/orders/${order.id}`}
+                href={detailsUrl}
                 className="transition hover:text-brand"
               >
                 #{order.orderCode ?? order.id}
@@ -187,7 +187,7 @@ export default function OrderCard({
               </button>
             </div>
             <Link
-              href={`/orders/${order.id}`}
+              href={detailsUrl}
               className="inline-flex w-full h-9 bg-surface text-center items-center justify-center gap-1 text-xs 2xl:text-sm rounded-md font-semibold text-brand-strong transition hover:text-brand"
             >
               View details
@@ -205,7 +205,7 @@ export default function OrderCard({
               {resultLabel}
             </span> */}
             <Link
-              href={`/orders/${order.id}`}
+            href={detailsUrl}
               className="inline-flex items-center gap-1 text-xs font-semibold text-brand-strong transition hover:text-brand"
             >
               View details

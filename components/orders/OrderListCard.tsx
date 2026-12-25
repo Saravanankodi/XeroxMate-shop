@@ -82,7 +82,7 @@ export default function OrderListCard({
               </Badge>
 
               <Link
-                href={`/orders/${order.id}`}
+                href={`/orders/${order.orderCode}`}
                 className="font-heading text-lg font-bold leading-6 text-navy transition hover:text-brand"
               >
                 #{order.id}

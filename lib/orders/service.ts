@@ -107,7 +107,7 @@ export async function getShopOrder(
 
   const documents = await fetchOrderDocuments(id);
 
-  return mapOrderDetails(id, raw.data, documents);
+  return mapOrderDetails(raw.id, raw.data, documents);
 }
 
 export async function acceptOrder(uid: string, id: string): Promise<void> {

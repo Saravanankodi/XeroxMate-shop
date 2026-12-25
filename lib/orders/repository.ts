@@ -32,14 +32,24 @@ export async function fetchShopOrders(uid: string): Promise<RawOrder[]> {
   }));
 }
 
-export async function fetchOrder(id: string): Promise<RawOrder | null> {
-  const snapshot = await getOrderDocument(id).get();
+export async function fetchOrder(
+  orderCode: string
+): Promise<RawOrder | null> {
+  const snapshot = await getOrdersCollection()
+    .where("orderCode", "==", orderCode)
+    .limit(1)
+    .get();
 
-  if (!snapshot.exists) {
+  if (snapshot.empty) {
     return null;
   }
 
-  return { id: snapshot.id, data: snapshot.data() as FirestoreOrder };
+  const doc = snapshot.docs[0];
+
+  return {
+    id: doc.id, // Keep the actual Firestore document ID internally
+    data: doc.data() as FirestoreOrder,
+  };
 }
 
 export async function fetchOrderDocuments(
