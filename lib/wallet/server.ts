@@ -28,6 +28,7 @@ import {
   RESERVING_STATUSES,
   WALLET_CURRENCY,
 } from "./constants";
+import { getWalletCredit } from "./eligibility";
 
 type Data = Record<string, unknown>;
 
@@ -159,14 +160,14 @@ function computeOverview(
 
   for (const order of orders) {
     if (isRejectedOrder(order.orderStatus)) continue;
-    const paid = asNumber(order.amountPaid);
-    if (paid <= 0) continue;
-    totalEarned += paid;
+    const credit = getWalletCredit(order);
+    if (credit <= 0) continue;
+    totalEarned += credit;
     ordersCredited += 1;
 
     const createdAt = toMillis(order.createdAt);
     if (createdAt >= since7d) {
-      last7DaysEarnings += paid;
+      last7DaysEarnings += credit;
       last7DaysOrders += 1;
     }
   }
