@@ -33,10 +33,27 @@ export async function fetchShopOrders(uid: string): Promise<RawOrder[]> {
 }
 
 export async function fetchOrder(
-  orderCode: string
+  identifier: string
 ): Promise<RawOrder | null> {
+  const value = identifier.trim();
+
+  if (!value) {
+    return null;
+  }
+
+  // First: search using the Firestore document ID.
+  const documentSnapshot = await getOrderDocument(value).get();
+
+  if (documentSnapshot.exists) {
+    return {
+      id: documentSnapshot.id,
+      data: documentSnapshot.data() as FirestoreOrder,
+    };
+  }
+
+  // Fallback: search using the orderCode.
   const snapshot = await getOrdersCollection()
-    .where("orderCode", "==", orderCode)
+    .where("orderCode", "==", value)
     .limit(1)
     .get();
 
@@ -47,7 +64,7 @@ export async function fetchOrder(
   const doc = snapshot.docs[0];
 
   return {
-    id: doc.id, // Keep the actual Firestore document ID internally
+    id: doc.id,
     data: doc.data() as FirestoreOrder,
   };
 }
