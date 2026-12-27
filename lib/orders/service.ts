@@ -10,6 +10,7 @@ import type {
   QueueOrder,
 } from "@/types/orders";
 
+import { getShopOrderAmounts } from "./amounts";
 import {
   mapOrderDetails,
   mapOrderListItem,
@@ -107,7 +108,7 @@ export async function getShopOrder(
 
   const documents = await fetchOrderDocuments(id);
 
-  return mapOrderDetails(id, raw.data, documents);
+  return mapOrderDetails(raw.id, raw.data, documents);
 }
 
 export async function acceptOrder(uid: string, id: string): Promise<void> {
@@ -285,10 +286,9 @@ export async function completeOrder(
       fields["fulfillmentTimestamps.3"] = FieldValue.serverTimestamp();
     }
 
-    const total = Number(data.totalAmount) || 0;
-    const currentPaid = Number(data.amountPaid) || 0;
+    const { total, paid: currentPaid, balanceDue } = getShopOrderAmounts(data);
     let nextPaid = currentPaid;
-    let nextBalance = Math.max(0, total - currentPaid);
+    let nextBalance = balanceDue;
 
     if (request.payment) {
       const { amount, method } = request.payment;

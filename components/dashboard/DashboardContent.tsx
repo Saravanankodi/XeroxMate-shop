@@ -1,3 +1,4 @@
+
 "use client";
 
 import DailySettlement from "./DailySettlement";
@@ -11,8 +12,22 @@ import StatsCards from "./StatsCards";
 import Header from "../layout/Header";
 import { useMobileNav } from "../layout/MobileNavContext";
 
-export default function DashboardContent() {
+import { QueueOrder } from "@/types/orders";
+import { useOrdersLive } from "@/hooks/useOrdersLive";
+
+interface DashboardContentProps {
+  uid: string;
+  initialOrders: QueueOrder[];
+}
+
+export default function DashboardContent({
+  uid,
+  initialOrders,
+}: DashboardContentProps) {
   const { openSidebar } = useMobileNav();
+
+  // Subscribe to real-time Firestore order updates
+  const orders = useOrdersLive(uid, initialOrders);
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-3 p-3 sm:px-2 sm:py-3 xl:space-y-4 xl:py-3 2xl:px-5 2xl:py-4">
@@ -20,9 +35,9 @@ export default function DashboardContent() {
 
       <ShopOnboarding />
 
-      <StatsCards />
+      <StatsCards orders={orders} />
 
-      <LiveOrders />
+      <LiveOrders orders={orders} />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:gap-6 mt-6">
         <QuickRateCard />
@@ -30,7 +45,7 @@ export default function DashboardContent() {
         <DailySettlement />
 
         <div className="md:col-span-2 xl:col-span-1">
-          <PickupTokenDesk />
+        <PickupTokenDesk orders={orders} />
         </div>
       </div>
     </div>

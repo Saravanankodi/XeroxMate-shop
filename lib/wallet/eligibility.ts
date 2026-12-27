@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getShopOnlinePayable, getShopOrderAmounts } from "@/lib/orders/amounts";
 import type { FirestoreOrder } from "@/types/order-firestore";
 
 export type WalletPaymentOption =
@@ -10,10 +11,6 @@ export type WalletPaymentOption =
   | "unknown";
 
 const EPSILON = 0.001;
-
-function asNumber(value: unknown, fallback = 0): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
 
 function asFiniteNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
@@ -28,24 +25,22 @@ function roundMoney(value: number): number {
 }
 
 function getOrderTotal(order: FirestoreOrder): number {
-  const total = asNumber(order.totalAmount);
-  if (total > 0) return total;
-  return asNumber(order.pricing?.totalAmount);
+  return getShopOrderAmounts(order).total;
 }
 
 function getOnlineShare(order: FirestoreOrder): number {
   const total = getOrderTotal(order);
   const percent = asFiniteNumber(order.onlinePaymentPercent);
-  const payable = asFiniteNumber(order.onlinePayableAmount);
+  const payable = getShopOnlinePayable(order);
 
   if (percent !== null && percent >= 100 - EPSILON) {
-    return total > 0 ? total : asNumber(payable);
-  }
-  if (payable !== null && total > 0 && payable >= total - EPSILON) {
     return total;
   }
-  if (payable !== null && payable > 0) {
-    return total > 0 ? Math.min(total, payable) : payable;
+  if (payable >= total - EPSILON && total > 0) {
+    return total;
+  }
+  if (payable > 0) {
+    return Math.min(total, payable);
   }
   if (percent !== null && percent > 0 && total > 0) {
     return Math.min(total, (total * Math.min(percent, 100)) / 100);
@@ -73,12 +68,11 @@ export function getWalletCredit(order: FirestoreOrder): number {
     return 0;
   }
 
-  const paid = asNumber(order.amountPaid);
+  const paid = getShopOrderAmounts(order).paid;
   if (paid <= 0) return 0;
 
   const eligiblePaid =
     option === "pay_advance" ? Math.min(paid, getOnlineShare(order)) : paid;
-  const platformFee = asNumber(order.pricing?.platformFee);
 
-  return roundMoney(Math.max(0, eligiblePaid - platformFee));
+  return roundMoney(Math.max(0, eligiblePaid));
 }

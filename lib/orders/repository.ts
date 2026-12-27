@@ -8,6 +8,7 @@ import {
   getOrderDocumentsCollection,
   getOrdersCollection,
 } from "@/lib/firebase/firestore";
+import { getShopOrderAmounts } from "./amounts";
 import type {
   FirestoreOrder,
   FirestoreOrderDocument,
@@ -32,14 +33,41 @@ export async function fetchShopOrders(uid: string): Promise<RawOrder[]> {
   }));
 }
 
-export async function fetchOrder(id: string): Promise<RawOrder | null> {
-  const snapshot = await getOrderDocument(id).get();
+export async function fetchOrder(
+  identifier: string
+): Promise<RawOrder | null> {
+  const value = identifier.trim();
 
-  if (!snapshot.exists) {
+  if (!value) {
     return null;
   }
 
-  return { id: snapshot.id, data: snapshot.data() as FirestoreOrder };
+  // First: search using the Firestore document ID.
+  const documentSnapshot = await getOrderDocument(value).get();
+
+  if (documentSnapshot.exists) {
+    return {
+      id: documentSnapshot.id,
+      data: documentSnapshot.data() as FirestoreOrder,
+    };
+  }
+
+  // Fallback: search using the orderCode.
+  const snapshot = await getOrdersCollection()
+    .where("orderCode", "==", value)
+    .limit(1)
+    .get();
+
+  if (snapshot.empty) {
+    return null;
+  }
+
+  const doc = snapshot.docs[0];
+
+  return {
+    id: doc.id,
+    data: doc.data() as FirestoreOrder,
+  };
 }
 
 export async function fetchOrderDocuments(
@@ -126,9 +154,7 @@ export async function collectOrderPayment(
     }
 
     const data = snapshot.data() as FirestoreOrder;
-    const total = Number(data.totalAmount) || 0;
-    const currentPaid = Number(data.amountPaid) || 0;
-    const balanceDue = Math.max(0, total - currentPaid);
+    const { total, paid: currentPaid, balanceDue } = getShopOrderAmounts(data);
 
     if (!Number.isFinite(amount) || amount <= 0) {
       throw new Error("Enter a valid payment amount.");

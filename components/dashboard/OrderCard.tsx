@@ -1,7 +1,8 @@
 "use client";
-
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+
 import {
   AlertCircle,
   ArrowRight,
@@ -14,14 +15,12 @@ import {
 } from "lucide-react";
 
 import { cn, formatCurrency } from "@/lib/utils";
+import { patchOrder } from "@/lib/orders/client";
 import type { OrderStatus, QueueOrder } from "@/types/orders";
-
 interface OrderCardProps {
   order: QueueOrder;
-  onAccept?: (order: QueueOrder) => void;
-  onReject?: (order: QueueOrder) => void;
+  
 }
-
 const statusLabels: Record<OrderStatus, string> = {
   New: "Action Required",
   "In Progress": "In Progress",
@@ -54,32 +53,49 @@ const statusIcons: Record<OrderStatus, LucideIcon> = {
   Rejected: XCircle,
 };
 
-export default function OrderCard({
-  order,
-  onAccept,
-  onReject,
-}: OrderCardProps) {
-  const [decision, setDecision] = useState<"idle" | "accepted" | "rejected">(
-    "idle"
-  );
+
+
+export default function OrderCard({ order }: OrderCardProps) {
+  const router = useRouter();
+
+  const [pending, setPending] = useState<
+    "accept" | "reject" | null
+  >(null);
+
+  const [error, setError] = useState<string | null>(null);
 
   const isNew = order.status === "New";
-  const showActions = isNew && decision === "idle";
+  const showActions = isNew && pending === null;
+
   const StatusIcon = statusIcons[order.status];
 
-  const badgeTone =
-    decision === "accepted"
-      ? "bg-[#dcfce7] text-[#166534]"
-      : decision === "rejected"
-        ? "bg-danger-soft text-danger-ink"
-        : statusTone[order.status];
+  const badgeTone = statusTone[order.status];
+  const badgeLabel = statusLabels[order.status];
 
-  const badgeLabel =
-    decision === "accepted"
-      ? "Accepted"
-      : decision === "rejected"
-        ? "Rejected"
-        : statusLabels[order.status];
+  const detailsUrl = `/orders/${encodeURIComponent(
+    order.orderCode ?? order.id
+  )}`;
+
+  async function handleStatusUpdate(
+    action: "accept" | "reject"
+  ) {
+    try {
+      setPending(action);
+      setError(null);
+
+      await patchOrder(order.id, { action });
+
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to update order status."
+      );
+    } finally {
+      setPending(null);
+    }
+  }
 
   return (
     <article className="dashboard-card flex flex-col gap-4 p-4 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] sm:px-6 sm:py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
@@ -98,7 +114,7 @@ export default function OrderCard({
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-heading text-lg font-bold leading-6 text-navy">
               <Link
-                href={`/orders/${order.id}`}
+                href={detailsUrl}
                 className="transition hover:text-brand"
               >
                 #{order.orderCode ?? order.id}
@@ -117,7 +133,7 @@ export default function OrderCard({
               <span
                 className={cn(
                   "h-1.5 w-1.5 rounded-full",
-                  isNew || decision === "rejected" ? "bg-danger" : "bg-current"
+                 isNew ? "bg-danger" : "bg-current"
                 )}
               />
               {badgeLabel}
@@ -166,20 +182,14 @@ export default function OrderCard({
           <div className="flex w-full flex-col items-end gap-2 sm:w-auto">
             <div className="flex items-center justify-end gap-4">
               <button
-                onClick={() => {
-                  setDecision("rejected");
-                  onReject?.(order);
-                }}
+                 onClick={() => handleStatusUpdate("reject")}
                 className="flex items-center gap-1 rounded px-2 py-2 text-sm font-semibold text-danger transition hover:bg-red-50"
               >
                 <XCircle size={13} />
                 Reject
               </button>
               <button
-                onClick={() => {
-                  setDecision("accepted");
-                  onAccept?.(order);
-                }}
+                onClick={() => handleStatusUpdate("accept")}
                 className="flex shrink-0 items-center gap-1 rounded-xl bg-brand px-4 py-2.5 font-heading text-sm font-bold text-[#fefcff] shadow-sm transition hover:bg-blue-600"
               >
                 <CheckCircle size={16} />
@@ -187,7 +197,7 @@ export default function OrderCard({
               </button>
             </div>
             <Link
-              href={`/orders/${order.id}`}
+              href={detailsUrl}
               className="inline-flex w-full h-9 bg-surface text-center items-center justify-center gap-1 text-xs 2xl:text-sm rounded-md font-semibold text-brand-strong transition hover:text-brand"
             >
               View details
@@ -205,7 +215,7 @@ export default function OrderCard({
               {resultLabel}
             </span> */}
             <Link
-              href={`/orders/${order.id}`}
+            href={detailsUrl}
               className="inline-flex items-center gap-1 text-xs font-semibold text-brand-strong transition hover:text-brand"
             >
               View details

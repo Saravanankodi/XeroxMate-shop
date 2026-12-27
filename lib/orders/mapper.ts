@@ -17,6 +17,7 @@ import type {
   WorkflowStage,
 } from "@/types/orders";
 
+import { getShopOrderAmounts } from "./amounts";
 import { FULFILLMENT_LABELS, WORKFLOW_STAGES } from "./constants";
 import { statusToStep, toOrderStatus } from "./status";
 
@@ -213,7 +214,7 @@ export function mapOrderListItem(id: string, raw: FirestoreOrder): QueueOrder {
   const createdAt = toMillis(raw.createdAt);
   const customerName = asText(raw.customer?.name);
   const phone = asText(raw.customer?.phone) || asText(raw.shop?.contactPhone);
-  const balanceDue = asNumber(raw.balanceDue);
+  const amounts = getShopOrderAmounts(raw);
 
   return {
     id,
@@ -224,8 +225,10 @@ export function mapOrderListItem(id: string, raw: FirestoreOrder): QueueOrder {
     customer: customerName,
     customerName,
     phone,
-    amount: asNumber(raw.totalAmount),
-    unpaid: balanceDue > 0,
+    amount: amounts.total,
+    paidAmount: amounts.paid,
+    balanceDue: amounts.balanceDue,
+    unpaid: amounts.balanceDue > 0,
     documentCount: asNumber(raw.documentCount),
     createdAt,
   };
@@ -251,17 +254,16 @@ function buildBilling(raw: FirestoreOrder): OrderBilling {
     { label: "Printing", amount: printingCost },
     { label: "Delivery fee", amount: asNumber(pricing.deliveryFee) },
     { label: "Wrapper fee", amount: asNumber(pricing.wrapperFee) },
-    { label: "Platform fee", amount: asNumber(pricing.platformFee) },
     { label: "Discount", amount: -asNumber(pricing.discount) },
   ].filter((line) => line.amount !== 0 || line.label === "Printing");
 
-  const balanceDue = asNumber(raw.balanceDue);
+  const amounts = getShopOrderAmounts(raw);
 
   return {
     lines,
-    total: asNumber(raw.totalAmount, asNumber(pricing.totalAmount)),
-    balanceDue,
-    paidInCash: balanceDue <= 0 || raw.paymentStatus === "paid",
+    total: amounts.total,
+    balanceDue: amounts.balanceDue,
+    paidInCash: amounts.balanceDue <= 0 || raw.paymentStatus === "paid",
   };
 }
 
@@ -319,14 +321,13 @@ function buildWorkflow(
 }
 
 function paidLabel(raw: FirestoreOrder): string {
-  const balanceDue = asNumber(raw.balanceDue);
-  const total = asNumber(raw.totalAmount);
+  const amounts = getShopOrderAmounts(raw);
 
-  if (balanceDue <= 0) {
-    return `Paid ₹${total.toFixed(2)} (${asText(raw.paymentMethod, "online")})`;
+  if (amounts.balanceDue <= 0) {
+    return `Paid ₹${amounts.total.toFixed(2)} (${asText(raw.paymentMethod, "online")})`;
   }
 
-  return `Unpaid ₹${balanceDue.toFixed(2)} (Collect at Counter)`;
+  return `Unpaid ₹${amounts.balanceDue.toFixed(2)} (Collect at Counter)`;
 }
 
 export function mapOrderDetails(

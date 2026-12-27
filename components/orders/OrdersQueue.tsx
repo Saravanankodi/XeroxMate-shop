@@ -26,7 +26,7 @@ export default function OrdersQueue({
   const [unpaidOnly, setUnpaidOnly] = useState(false);
 
   const tabs = useMemo(() => buildOrderTabs(orders), [orders]);
-
+  
   const filteredOrders = useMemo(() => {
     const query = search.trim().toLowerCase();
 
