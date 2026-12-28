@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getShopOnlinePayable, getShopOrderAmounts } from "@/lib/orders/amounts";
+import { toOrderStatus } from "@/lib/orders/status";
 import type { FirestoreOrder } from "@/types/order-firestore";
 
 export type WalletPaymentOption =
@@ -63,6 +64,8 @@ export function classifyWalletPaymentOption(order: FirestoreOrder): WalletPaymen
 }
 
 export function getWalletCredit(order: FirestoreOrder): number {
+  if (toOrderStatus(order.orderStatus) !== "Completed") return 0;
+
   const option = classifyWalletPaymentOption(order);
   if (option !== "pay_full" && option !== "pay_advance" && option !== "cod") {
     return 0;

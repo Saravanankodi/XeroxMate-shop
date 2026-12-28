@@ -127,12 +127,6 @@ function pickPayoutAccount(overview: ShopOverview): WithdrawalAccount | null {
   return accounts.find((a) => a.isPrimary) ?? accounts[0];
 }
 
-function isRejectedOrder(status: unknown): boolean {
-  if (typeof status !== "string") return false;
-  const s = status.toLowerCase();
-  return s === "rejected" || s === "cancelled" || s === "canceled";
-}
-
 async function fetchShopOrders(uid: string): Promise<FirestoreOrder[]> {
   const snapshot = await getOrdersCollection().where("shopId", "==", uid).get();
   return snapshot.docs.map((doc) => doc.data() as FirestoreOrder);
@@ -159,7 +153,6 @@ function computeOverview(
   let last7DaysOrders = 0;
 
   for (const order of orders) {
-    if (isRejectedOrder(order.orderStatus)) continue;
     const credit = getWalletCredit(order);
     if (credit <= 0) continue;
     totalEarned += credit;

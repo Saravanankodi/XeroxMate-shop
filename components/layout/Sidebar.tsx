@@ -153,13 +153,13 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           </nav>
 
           <div className="mt-auto flex flex-col gap-1 px-2 pt-8">
-            <button
+            {/* <button
               onClick={onClose}
               className="flex items-center gap-2 rounded-xl px-4 py-2 text-base font-semibold leading-5 text-brand-strong transition hover:bg-lilac"
             >
               <ExternalLink size={16} className="shrink-0" />
               <span className="truncate">Customer App Switch</span>
-            </button>
+            </button> */}
 
             <button
               onClick={handleSignOut}
