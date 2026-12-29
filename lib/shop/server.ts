@@ -6,6 +6,7 @@ import type {
   PaperItem,
   ShopOverview,
   ShopProfile,
+  ShopShift,
 } from "@/types/shop";
 
 import {
@@ -16,6 +17,7 @@ import {
 
 import {
   normalizeProfileStatus,
+  normalizeShift,
   normalizeShopProfile,
   normalizeVerificationStatus,
   normalizeWithdrawalAccount,
@@ -45,10 +47,39 @@ export async function ensureShopDocument(user: NewShopUser) {
       email: user.email ?? "",
     },
     profilStatus: "pending",
+    isActive: false,
     verificationStatus: "pending",
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
   });
+}
+
+export async function startShift(uid: string) {
+  await getShopDocument(uid).set(
+    {
+      isActive: true,
+      updatedAt: FieldValue.serverTimestamp(),
+    },
+    { merge: true }
+  );
+}
+
+export async function endShift(uid: string) {
+  await getShopDocument(uid).set(
+    {
+      isActive: false,
+      updatedAt: FieldValue.serverTimestamp(),
+    },
+    { merge: true }
+  );
+}
+
+export async function getShopShift(uid: string): Promise<ShopShift> {
+  const snapshot = await getShopDocument(uid).get();
+
+  return normalizeShift(
+    snapshot.exists ? (snapshot.data() as Data) : undefined
+  );
 }
 
 export async function getShopOverview(uid: string): Promise<ShopOverview> {
@@ -80,6 +111,7 @@ export async function getShopOverview(uid: string): Promise<ShopOverview> {
     profilStatus,
     hasPricing: !pricingSnapshot.empty,
     verificationStatus,
+    shift: normalizeShift(data),
     withdrawalAccounts: accounts,
   };
 }

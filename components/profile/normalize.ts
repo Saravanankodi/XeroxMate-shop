@@ -1,6 +1,7 @@
 import type {
   ProfileStatus,
   ShopImageAsset,
+  ShopShift,
   VerificationStatus,
   WeekDay,
   WithdrawalAccount,
@@ -197,6 +198,11 @@ export function normalizeShopProfile(data: Data | undefined) {
         interiorImage,
       };
     })(),
+  };
+}
+export function normalizeShift(data: Data | undefined): ShopShift {
+  return {
+    isActive: asBoolean(data?.isActive, false),
   };
 }
 

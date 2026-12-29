@@ -149,7 +149,13 @@ export interface ShopOverview {
   profile: ShopProfile;
   profileCompleted: boolean;
   profilStatus: ProfileStatus;
+  shift: ShopShift;
   hasPricing: boolean;
   verificationStatus: VerificationStatus;
   withdrawalAccounts: WithdrawalAccount[];
+}
+
+
+export interface ShopShift {
+  isActive: boolean;
 }
