@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { SESSION_COOKIE_NAME } from "@/lib/firebase/constants";
 
-const publicRoutes = ["/sign-in", "/sign-up", "/offline"];
+const publicRoutes = ["/sign-in", "/sign-up", "/offline", "/firebase-messaging-sw.js"];
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -18,7 +18,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(signInUrl);
   }
 
-  if (hasSession && isPublicRoute) {
+  if (hasSession && isPublicRoute && pathname !== "/firebase-messaging-sw.js") {
     return NextResponse.redirect(new URL("/", request.url));
   }
 

@@ -1,4 +1,4 @@
-import "server-only";
+﻿import "server-only";
 
 import { getFirestore } from "firebase-admin/firestore";
 
@@ -46,4 +46,20 @@ export function getReviewsCollection() {
 
 export function getReviewDocument(id: string) {
   return getReviewsCollection().doc(id);
+}
+
+export function getNotificationsCollection(uid: string) {
+  return getShopDocument(uid).collection("notifications");
+}
+
+export function getNotificationDocument(uid: string, id: string) {
+  return getNotificationsCollection(uid).doc(id);
+}
+
+export function getPushTokensCollection(uid: string) {
+  return getShopDocument(uid).collection("pushTokens");
+}
+
+export function getPushTokenDocument(uid: string, id: string) {
+  return getPushTokensCollection(uid).doc(id);
 }

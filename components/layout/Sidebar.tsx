@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Bell,
   ClipboardList,
-  ExternalLink,
   LayoutDashboard,
   LogOut,
   Printer,
@@ -21,40 +21,22 @@ import { cn } from "@/lib/utils";
 
 const menuItems = [
   { name: "Dashboard", icon: LayoutDashboard, href: "/" },
-  { name: "Orders", icon: ClipboardList, href: "/orders", count: 5 },
-  {
-    name: "Wallet & Settlements",
-    icon: Wallet,
-    href: "/wallet",
-  },
-  {
-    name: "Print Services & Pricing",
-    icon: Printer,
-    href: "/pricing",
-  },
-  {
-    name: "Customer Reviews",
-    icon: Star,
-    href: "/reviews",
-  },
-  {
-    name: "Shop Profile & Hours",
-    icon: Store,
-    href: "/profile",
-  },
-  {
-    name: "Settings",
-    icon: SlidersHorizontal,
-    href: "#settings",
-  },
+  { name: "Orders", icon: ClipboardList, href: "/orders" },
+  { name: "Notifications", icon: Bell, href: "/notifications" },
+  { name: "Wallet & Settlements", icon: Wallet, href: "/wallet" },
+  { name: "Print Services & Pricing", icon: Printer, href: "/pricing" },
+  { name: "Customer Reviews", icon: Star, href: "/reviews" },
+  { name: "Shop Profile & Hours", icon: Store, href: "/profile" },
+  { name: "Settings", icon: SlidersHorizontal, href: "#settings" },
 ];
 
 interface SidebarProps {
   open: boolean;
   onClose: () => void;
+  unreadCount?: number;
 }
 
-export default function Sidebar({ open, onClose }: SidebarProps) {
+export default function Sidebar({ open, onClose, unreadCount = 0 }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -72,9 +54,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
         aria-hidden="true"
         className={cn(
           "fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity lg:hidden",
-          open
-            ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-0"
+          open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         )}
       />
 
@@ -113,9 +93,8 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
               const Icon = item.icon;
               const active =
                 item.href !== "#" &&
-                (item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href));
+                (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href));
+              const count = item.href === "/notifications" && unreadCount > 0 ? unreadCount : undefined;
 
               return (
                 <Link
@@ -125,26 +104,18 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex w-full items-center gap-2 rounded-xl px-4 py-2 text-left transition",
-                    active
-                      ? "bg-navy-deep text-white"
-                      : "text-muted hover:bg-lilac"
+                    active ? "bg-navy-deep text-white" : "text-muted hover:bg-lilac"
                   )}
                 >
-                  <Icon
-                    size={16}
-                    className={cn(
-                      "shrink-0",
-                      active ? "text-white" : "text-muted"
-                    )}
-                  />
+                  <Icon size={16} className={cn("shrink-0", active ? "text-white" : "text-muted")} />
 
                   <span className="min-w-0 flex-1 truncate text-base font-semibold leading-5">
                     {item.name}
                   </span>
 
-                  {item.count ? (
+                  {count ? (
                     <span className="shrink-0 rounded-full bg-brand px-2 py-0.5 text-[11px] font-bold leading-3.5 text-white">
-                      {item.count}
+                      {count > 99 ? "99+" : count}
                     </span>
                   ) : null}
                 </Link>
@@ -153,14 +124,6 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           </nav>
 
           <div className="mt-auto flex flex-col gap-1 px-2 pt-8">
-            {/* <button
-              onClick={onClose}
-              className="flex items-center gap-2 rounded-xl px-4 py-2 text-base font-semibold leading-5 text-brand-strong transition hover:bg-lilac"
-            >
-              <ExternalLink size={16} className="shrink-0" />
-              <span className="truncate">Customer App Switch</span>
-            </button> */}
-
             <button
               onClick={handleSignOut}
               className="flex items-center gap-2 rounded-xl px-4 py-2 text-base font-semibold leading-5 text-danger transition hover:bg-red-50"

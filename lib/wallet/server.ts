@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 
 import { FieldValue } from "firebase-admin/firestore";
 
@@ -29,6 +29,7 @@ import {
   WALLET_CURRENCY,
 } from "./constants";
 import { getWalletCredit } from "./eligibility";
+import { emitShopNotification } from "@/lib/notifications/service";
 
 type Data = Record<string, unknown>;
 
@@ -242,7 +243,7 @@ export async function createWithdrawalRequest(
     throw new Error("Enter a valid withdrawal amount.");
   }
   if (amount < MIN_WITHDRAWAL_AMOUNT) {
-    throw new Error(`Minimum withdrawal is ₹${MIN_WITHDRAWAL_AMOUNT.toFixed(2)}.`);
+    throw new Error(`Minimum withdrawal is ?${MIN_WITHDRAWAL_AMOUNT.toFixed(2)}.`);
   }
 
   const note = typeof input.note === "string" ? input.note.trim().slice(0, 200) : "";
@@ -281,6 +282,15 @@ export async function createWithdrawalRequest(
   };
 
   await ref.set(payload);
+
+  await emitShopNotification(uid, {
+    type: "withdrawal_requested",
+    title: "Withdrawal requested",
+    body: "Your withdrawal request of Rs." + amount.toFixed(2) + " was submitted.",
+    withdrawalId: ref.id,
+    href: "/wallet",
+    dedupeKey: "withdrawal_requested:" + ref.id,
+  });
 
   return {
     id: ref.id,
@@ -326,4 +336,14 @@ export async function cancelWithdrawalRequest(
       failureReason: "Cancelled by shop",
     });
   });
+
+  await emitShopNotification(uid, {
+    type: "withdrawal_cancelled",
+    title: "Withdrawal cancelled",
+    body: "Your withdrawal request was cancelled.",
+    withdrawalId: id,
+    href: "/wallet",
+    dedupeKey: "withdrawal_cancelled:" + id,
+  });
 }
+

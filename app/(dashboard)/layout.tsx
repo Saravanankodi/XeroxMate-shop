@@ -1,9 +1,17 @@
-import AppShell from "@/components/layout/AppShell";
+import { connection } from "next/server";
 
-export default function DashboardGroupLayout({
+import AppShell from "@/components/layout/AppShell";
+import { verifySession } from "@/lib/firebase/session";
+import { getNotifications } from "@/lib/notifications/service";
+
+export default async function DashboardGroupLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <AppShell>{children}</AppShell>;
+  await connection();
+  const user = await verifySession();
+  const { notifications } = await getNotifications(user.uid).catch(() => ({ notifications: [] }));
+
+  return <AppShell uid={user.uid} initialNotifications={notifications}>{children}</AppShell>;
 }
