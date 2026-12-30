@@ -4,6 +4,8 @@ import AppShell from "@/components/layout/AppShell";
 import { verifySession } from "@/lib/firebase/session";
 import { getNotifications } from "@/lib/notifications/service";
 
+export const instant = false;
+
 export default async function DashboardGroupLayout({
   children,
 }: Readonly<{
